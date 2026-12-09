@@ -5,6 +5,8 @@ using System.Collections.Generic;
 using Microsoft.AspNetCore.Mvc;
 using api.Data;
 using Microsoft.EntityFrameworkCore;
+using api.Interfaces;
+using api.Mapper;
 
 namespace api.Controllers
 {
@@ -12,16 +14,18 @@ namespace api.Controllers
     [ApiController]
     public class UserReviewController : ControllerBase
     {
-        private readonly ApplicationDBContext _context;
-        public UserReviewController(ApplicationDBContext context)
+        private readonly IUserReviewRepository _userReviewRepo;
+        
+        public UserReviewController(IUserReviewRepository userReviewRepo)
         {
-            _context = context;
+            _userReviewRepo = userReviewRepo;
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAll()
+        public async Task<IActionResult> GetAllAsync()
         {
-            var reviews = await _context.UserReviews.ToListAsync();
+            var reviews = await _userReviewRepo.GetAllAsync();
+            var userReviewDto = reviews.Select(s=> s.ToUserReviewDto());
             return Ok(reviews);
         }
     }

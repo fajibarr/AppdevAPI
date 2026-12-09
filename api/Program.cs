@@ -11,8 +11,21 @@ builder.Services.AddDbContext<ApplicationDBContext>(options =>
 {
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection"));
 });
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowBlazorClient", policy =>
+    {
+        policy.WithOrigins(
+                "https://localhost:7079", // Replace with Client's HTTPS port from launchSettings.json
+                "http://localhost:5172"   // Replace with Client's HTTP port from launchSettings.json
+              )
+              .AllowAnyHeader()
+              .AllowAnyMethod();
+    });
+});
 
 builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IUserReviewRepository, UserReviewRepository>();
 
 var app = builder.Build();
 
@@ -23,5 +36,6 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseCors("AllowBlazorClient");
 app.MapControllers();
 app.Run();

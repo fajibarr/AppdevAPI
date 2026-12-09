@@ -28,7 +28,7 @@ namespace api.Controllers
         {
             var users = await _userRepo.GetAllAsync();
             var userDto = users.Select(u => u.ToUserDto());
-            return Ok(users);
+            return Ok(userDto);
         }
 
         [HttpGet("{id}")]
@@ -64,12 +64,25 @@ namespace api.Controllers
         [HttpDelete("{id:int}")] 
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
-            var userModel = _userRepo.DeleteAsync(id);
+            var userModel = await _userRepo.DeleteAsync(id);
             if(userModel == null)
             {
                 return NotFound();
             }
             return NoContent();
+        }
+
+        [HttpPost("login")]
+        public async Task<IActionResult> Login([FromBody] LoginRequestDto loginDto)
+        {
+            var users = await _userRepo.GetAllAsync();
+            var user = users.FirstOrDefault(u => 
+            u.Email.Equals(loginDto.Email, StringComparison.OrdinalIgnoreCase));
+            if (user == null || user.Password != loginDto.Password)
+            {
+                return Unauthorized("Invalid email or password.");
+            }
+            return Ok(user.ToUserDto());
         }
     }
 }

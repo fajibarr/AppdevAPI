@@ -24,11 +24,19 @@ namespace api.Data
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
-            modelBuilder.Entity<User>().HasData(
-                new User { Id = 001, Email = "emailniSeungmin@gmail.com", Address = "Korea", Password = "BiasKoSiSeungmin32", Username = "Seungmin" },
-                new User { Id = 002, Email = "emailniIU@gmail.com", Address = "Korea", Password = "GandaMoIU", Username = "IU" },
-                new User { Id = 003, Email = "emailniDO@gmail.com", Address = "Korea", Password = "KyungsooBliss", Username = "Kyungsoo" }
-            );
+            modelBuilder.Entity<UserReview>().HasData(
+                new UserReview 
+                { 
+                    Id = 1, 
+                    DateWritten = new DateTime(2026, 5, 26),
+                    FilePath = "",
+                    FoodItemId = 1,
+                    Rating = 5,
+                    Review = "Balikan ko to uli.", 
+                    Title = "Masarap tong kape na to!", 
+                    UserId = 8
+                }
+            ); 
         } */
     }
 }

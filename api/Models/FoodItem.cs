@@ -16,7 +16,7 @@ namespace api.Models
         public int? CategoryId { get; set; } // FK for Category 
         public Category? Category { get; set; } // Navigation for Category
         public int? CoffeeShopId { get; set; } // FK for Coffee Shop
-        public CoffeeShop? CoffeeShop { get; set; } // Navigation for Coffee Shop
+        public CoffeeShop? CoffeeShop { get; set; } // Navigation for Coffee Shop 
 
     }
 }
