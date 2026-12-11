@@ -28,7 +28,8 @@ namespace api.Mapper
                 Symbol = userDto.Symbol,
                 Email = userDto.Email,
                 Username = userDto.Username,
-                Address = userDto.Address
+                Address = userDto.Address,
+                Password = userDto.Password
             };
         }
     }
