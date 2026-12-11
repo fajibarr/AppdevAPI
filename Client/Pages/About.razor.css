@@ -1,0 +1,72 @@
+﻿.about-title {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin: 0 0 2rem;
+    color: #fff;
+    font-size: 1.8rem;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.about-intro {
+    max-width: 34rem;
+    margin: 0 auto 3.5rem;
+    text-align: center;
+}
+
+.about-brand {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    margin-bottom: .5rem;
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+    .about-brand img {
+        width: 2.6rem;
+        height: auto;
+    }
+
+.about-blurb {
+    margin: 0;
+    color: #6b3b2c;
+    font-size: .8rem;
+}
+
+.about-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 1.75rem;
+    max-width: 34rem;
+    margin: 0 auto;
+}
+
+    .about-grid h2 {
+        margin: 0 0 .75rem;
+        font-size: .95rem;
+        font-weight: 700;
+    }
+
+.dev-list {
+    margin: 0;
+    padding-left: 1.5rem;
+    color: #6b3b2c;
+    font-size: .78rem;
+    line-height: 1.6;
+}
+
+.about-devs {
+    margin: 0;
+    color: #6b3b2c;
+    font-size: .78rem;
+    font-style: italic;
+    text-align: center;
+}
+
+.about-footer-logo {
+    display: block;
+    width: 5rem;
+    margin: 1.25rem max(0px, calc(50% - 17rem)) 0 auto;
+}

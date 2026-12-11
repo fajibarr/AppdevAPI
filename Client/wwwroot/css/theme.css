@@ -1,0 +1,112 @@
+﻿/* =====================================================================
+   CafeScape theme - shared design tokens + small building blocks.
+   Colors were sampled from the design team's screens.
+   app.css already defines: --bg, --orange, --brown, --button, --cream, --black
+   ===================================================================== */
+:root {
+    --page-brown: #713C2B;   /* main page background (Profile, Cafe, Recommendations) */
+    --card-brown: #5E352A;   /* dark cards (Recommendations) */
+    --tan: #A97C50;          /* tan buttons ("Post a Cafe Review", "Add Photos") */
+    --sand: #FFDA9D;         /* light wood / stat cards */
+    --wood: #9C7046;         /* dark wood base */
+    --tile-green: #01332A;   /* drink photo tiles */
+    --mauve: #916C61;        /* About page background */
+    --ink: #201E1C;          /* near-black text and dark buttons */
+    --star: var(--orange);
+    --topbar-h: 3.25rem;
+}
+
+/* ---------- Page wrappers: every screen's root element uses one of these ---------- */
+.cs-page {
+    flex: 1;
+    padding: 2rem 1.5rem 3rem;
+    color: var(--cream);
+    font-family: 'Poppins', sans-serif;
+}
+
+.cs-page--brown { background: var(--page-brown); }
+.cs-page--mauve { background: var(--mauve); }
+
+/* Wood backgrounds (Review a Cafe / Rate a Drink).
+   These gradients are a stand-in. To use the real texture, export it from the
+   design file into wwwroot/images and replace background-image with url(../images/wood-dark.png). */
+.cs-page--wood-dark {
+    background-color: var(--wood);
+    background-image:
+        repeating-radial-gradient(ellipse 60% 40% at 25% 35%, rgba(70, 38, 14, .22) 0 2px, transparent 2px 16px),
+        repeating-radial-gradient(ellipse 50% 70% at 80% 75%, rgba(70, 38, 14, .18) 0 2px, transparent 2px 18px);
+}
+
+.cs-page--wood-light {
+    background-color: var(--sand);
+    background-image:
+        repeating-radial-gradient(ellipse 60% 40% at 25% 35%, rgba(214, 150, 60, .35) 0 2px, transparent 2px 16px),
+        repeating-radial-gradient(ellipse 50% 70% at 80% 75%, rgba(214, 150, 60, .30) 0 2px, transparent 2px 18px);
+}
+
+.cs-container {
+    max-width: 62rem;
+    margin: 0 auto;
+}
+
+/* ---------- Headings ---------- */
+.cs-page-title {
+    margin: .5rem 0 1.25rem;
+    text-align: center;
+    text-transform: uppercase;
+    font-weight: 800;
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+    letter-spacing: .02em;
+    color: #fff;
+}
+
+.cs-page-title--brown { color: #603A2C; }
+
+.cs-heading {
+    margin: 0 0 1rem;
+    font-weight: 700;
+    font-size: 1.35rem;
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+}
+
+.cs-muted { opacity: .8; }
+
+/* ---------- Buttons ---------- */
+.cs-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+    padding: .5rem 1.1rem;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    font: 600 .8rem 'Poppins', sans-serif;
+    text-decoration: none;
+    cursor: pointer;
+    transition: filter .15s ease;
+}
+
+    .cs-btn:hover { filter: brightness(1.08); text-decoration: none; }
+    .cs-btn:disabled { opacity: .6; cursor: not-allowed; }
+
+.cs-btn--tan { background: var(--tan); color: var(--cream); }
+.cs-btn--dark { background: var(--ink); color: #fff; }
+.cs-btn--light { background: var(--cream); color: var(--ink); border-color: #c9bfb0; }
+.cs-btn--orange { background: var(--orange); color: var(--ink); }
+.cs-btn--outline { background: transparent; color: var(--cream); border-color: var(--cream); }
+
+/* ---------- Dark rounded input (search bars, dropdowns on the review forms) ---------- */
+.cs-input-dark {
+    width: 100%;
+    box-sizing: border-box;
+    padding: .65rem 1rem;
+    border: 0;
+    border-radius: 10px;
+    background: var(--brown);
+    color: var(--cream);
+    font: italic 400 .8rem 'Poppins', sans-serif;
+}
+
+    .cs-input-dark::placeholder { color: rgba(255, 243, 223, .75); }

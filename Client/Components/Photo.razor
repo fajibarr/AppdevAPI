@@ -1,0 +1,19 @@
+﻿@* Shows a photo, or a placeholder when there is no image yet.
+   The parent decides the size; the photo fills it.
+   Placeholder color can be changed by setting --photo-bg on a parent element. *@
+
+@if (!string.IsNullOrWhiteSpace(Src))
+{
+    <img class="photo" src="@Src" alt="@Alt" loading="lazy" />
+}
+else
+{
+    <div class="photo photo--placeholder" role="img" aria-label="@Alt">
+        <Icon Name="cup" StrokeWidth="1.2" />
+    </div>
+}
+
+@code {
+    [Parameter] public string? Src { get; set; }
+    [Parameter] public string Alt { get; set; } = "";
+}

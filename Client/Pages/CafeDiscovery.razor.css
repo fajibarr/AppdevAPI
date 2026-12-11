@@ -1,0 +1,189 @@
+﻿.discovery {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: var(--brown);
+    color: var(--cream);
+}
+
+.discovery-hero {
+    height: clamp(10rem, 28vw, 16rem);
+    --photo-bg: linear-gradient(120deg, #c79a6b, #6e4128 55%, #2f1a10);
+}
+
+.discovery-search {
+    padding: 1.25rem 1.5rem .75rem;
+    background: var(--bg);
+    color: var(--ink);
+}
+
+.search-row,
+.filters-panel,
+.search-caption {
+    max-width: 62rem;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.search-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.search-box {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: .5rem;
+    max-width: 28rem;
+    margin: 0;
+    padding: .5rem .8rem;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .12);
+}
+
+    .search-box input {
+        flex: 1;
+        min-width: 0;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        font: .8rem 'Poppins', sans-serif;
+    }
+
+.filters-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    margin-left: auto;
+    padding: .35rem .9rem;
+    border: 0;
+    border-radius: 6px;
+    background: #B86F43;
+    color: var(--cream);
+    font: 500 .75rem 'Poppins', sans-serif;
+    cursor: pointer;
+}
+
+.filters-panel {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    margin-top: .75rem;
+    font-size: .78rem;
+    font-weight: 600;
+}
+
+    .filters-panel select {
+        margin-left: .4rem;
+        padding: .2rem .4rem;
+        border: 1px solid #c9b8b2;
+        border-radius: 6px;
+        font: .78rem 'Poppins', sans-serif;
+    }
+
+.search-caption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .5rem 1rem;
+    margin-top: .75rem;
+    margin-bottom: 0;
+    font-size: .65rem;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.cafe-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.list-note {
+    padding: 3rem 1rem;
+    text-align: center;
+}
+
+.cafe-row {
+    display: grid;
+    grid-template-columns: 9rem 1fr auto;
+    align-items: center;
+    gap: 1.75rem;
+    position: relative;
+    padding: 1.5rem max(1.5rem, calc((100% - 62rem) / 2));
+    background: var(--brown);
+    color: var(--cream);
+    text-decoration: none;
+    transition: background-color .2s ease, box-shadow .2s ease;
+}
+
+    /* Highlight when the cursor is on a cafe (or it is focused with the keyboard) */
+    .cafe-row:hover,
+    .cafe-row:focus-visible {
+        z-index: 1;
+        background: var(--page-brown);
+        box-shadow: 0 8px 14px rgba(0, 0, 0, .35);
+        color: var(--cream);
+        outline: none;
+    }
+
+.cafe-photo {
+    width: 9rem;
+    height: 9rem;
+    overflow: hidden;
+    border-radius: 22px;
+    box-shadow: 4px 6px 10px rgba(0, 0, 0, .35);
+}
+
+.cafe-info { min-width: 0; }
+
+    .cafe-info h2 {
+        margin: 0;
+        font-size: 1.15rem;
+        font-weight: 500;
+    }
+
+.cafe-branch {
+    margin: 0 0 .25rem;
+    font-size: .72rem;
+    opacity: .75;
+}
+
+.cafe-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    font-size: .7rem;
+}
+
+.cafe-reviews {
+    text-decoration: underline;
+    text-transform: uppercase;
+}
+
+.cafe-quotes {
+    margin: 1.1rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: .82rem;
+    font-style: italic;
+    opacity: .85;
+}
+
+.cafe-distance {
+    display: flex;
+    align-self: start;
+    align-items: center;
+    gap: .3rem;
+    font-size: 1.05rem;
+    white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+    .cafe-row { grid-template-columns: 5.5rem 1fr; gap: 1rem; }
+    .cafe-photo { width: 5.5rem; height: 5.5rem; border-radius: 14px; }
+    .cafe-distance { grid-column: 2; font-size: .85rem; }
+}

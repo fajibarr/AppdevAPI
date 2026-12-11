@@ -126,18 +126,45 @@
     font-style: italic;
 }
 
-/* Ticker */
+/* Ticker (scrolling city names) */
 .ticker {
     position: fixed;
     bottom: 0;
     left: 0;
+    z-index: 10;
     width: 100%;
-    display: flex;
-    gap: 2rem;
-    padding: 0.8rem 1rem;
+    overflow: hidden;
     background: #000;
     color: var(--orange);
     font-weight: 700;
+    white-space: nowrap;
+}
+
+.ticker-track {
+    display: inline-flex;
+    padding: .8rem 0;
+    animation: ticker 25s linear infinite;
+}
+
+.ticker-group {
+    display: inline-flex;
+    gap: 2rem;
+    padding-right: 2rem;
+    text-transform: uppercase;
+}
+
+.ticker-label {
+    font-style: italic;
+    font-weight: 500;
+}
+
+@keyframes ticker {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ticker-track { animation: none; }
 }
 
 body {

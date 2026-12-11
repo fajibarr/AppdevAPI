@@ -9,6 +9,7 @@ builder.RootComponents.Add<HeadOutlet>("head::after");
 
 builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri("https://localhost:7058") });
 builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<CafeService>();
 
 await builder.Build().RunAsync();
 

@@ -1,0 +1,127 @@
+﻿@page "/cafes"
+@layout AppLayout
+@inject CafeService Cafes
+
+<PageTitle>Cafe Discovery - CafeScape</PageTitle>
+
+<div class="discovery">
+    @* Hero photo placeholder: export the drinks photo from the design to wwwroot/images and pass it as Src *@
+    <section class="discovery-hero">
+        <Photo Alt="Coffee drinks on a table" />
+    </section>
+
+    <section class="discovery-search">
+        <div class="search-row">
+            <label class="search-box">
+                <Icon Name="search" />
+                <input type="search" placeholder="Search for a cafe..." aria-label="Search for a cafe"
+                       @bind="query" @bind:event="oninput" />
+            </label>
+            <button type="button" class="filters-btn" aria-expanded="@(showFilters ? "true" : "false")"
+                    @onclick="() => showFilters = !showFilters">
+                <Icon Name="filter" /> Filters
+            </button>
+        </div>
+
+        @* The Filters panel is not in the designs yet; this is a simple first version. *@
+        @if (showFilters)
+        {
+            <div class="filters-panel">
+                <label>
+                    Sort by
+                    <select @bind="sort">
+                        <option value="near">Nearest</option>
+                        <option value="top">Top rated</option>
+                    </select>
+                </label>
+                <label>
+                    Budget
+                    <select @bind="maxPrice">
+                        <option value="3">Any price</option>
+                        <option value="2">Up to ₱₱</option>
+                        <option value="1">₱ only</option>
+                    </select>
+                </label>
+            </div>
+        }
+
+        <p class="search-caption">
+            <span>Cafes around your location:</span>
+            <span>Cafe Discovery · Drink Recommendations · Metro Manila &amp; Nearby</span>
+        </p>
+    </section>
+
+    <section class="cafe-list">
+        @if (cafes is null)
+        {
+            <p class="list-note">Loading cafes...</p>
+        }
+        else
+        {
+            var shown = Filtered.ToList();
+
+            if (shown.Count == 0)
+            {
+                <p class="list-note">No cafes match your search.</p>
+            }
+
+            foreach (var cafe in shown)
+            {
+                <a class="cafe-row" href="@($"cafes/{cafe.Id}")">
+                    <div class="cafe-photo">
+                        <Photo Src="@cafe.ImageUrl" Alt="@cafe.Name" />
+                    </div>
+
+                    <div class="cafe-info">
+                        <h2>@cafe.Name</h2>
+                        <p class="cafe-branch">@cafe.Branch</p>
+                        <div class="cafe-meta">
+                            <span>@cafe.Rating.ToString("0.0")</span>
+                            <StarRating Value="cafe.Rating" Size=".95rem" />
+                            <span class="cafe-reviews">(@cafe.ReviewCount reviews)</span>
+                            <span>@cafe.PriceRange</span>
+                        </div>
+                        <ul class="cafe-quotes">
+                            @foreach (var quote in cafe.Quotes)
+                            {
+                                <li>“@quote”</li>
+                            }
+                        </ul>
+                    </div>
+
+                    <span class="cafe-distance"><Icon Name="pin" /> @cafe.DistanceKm.ToString("0.0") km</span>
+                </a>
+            }
+        }
+    </section>
+</div>
+
+@code {
+    private List<CafeSummary>? cafes;
+    private string query = "";
+    private bool showFilters;
+    private string sort = "near";
+    private int maxPrice = 3;
+
+    private IEnumerable<CafeSummary> Filtered
+    {
+        get
+        {
+            var text = query.Trim();
+            var list = (cafes ?? new()).Where(c =>
+                c.PriceLevel <= maxPrice &&
+                (text.Length == 0
+                 || c.DisplayName.Contains(text, StringComparison.OrdinalIgnoreCase)
+                 || c.Address.Contains(text, StringComparison.OrdinalIgnoreCase)));
+
+            return sort == "top"
+                ? list.OrderByDescending(c => c.Rating)
+                : list.OrderBy(c => c.DistanceKm);
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        cafes = await Cafes.GetCafesAsync();
+    }
+}

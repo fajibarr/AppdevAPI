@@ -1,0 +1,158 @@
+﻿@page "/cafes/{Id:int}"
+@layout AppLayout
+@inject CafeService Cafes
+
+<PageTitle>@(cafe?.Name ?? "Cafe") - CafeScape</PageTitle>
+
+@if (loading)
+{
+    <div class="cs-page cs-page--brown"><p>Loading cafe...</p></div>
+}
+else if (cafe is null)
+{
+    <div class="cs-page cs-page--brown">
+        <div class="cs-container">
+            <h1 class="cs-page-title">Cafe not found</h1>
+            <p class="not-found"><a class="cs-btn cs-btn--tan" href="cafes">Back to Cafe Discovery</a></p>
+        </div>
+    </div>
+}
+else
+{
+    <section class="cafe-top">
+        <div class="cs-container">
+            <header class="cafe-head">
+                <div>
+                    <h1>@cafe.Name</h1>
+                    <p class="cafe-branch">@cafe.Branch</p>
+                    <div class="cafe-meta">
+                        <span>@cafe.Rating.ToString("0.0")</span>
+                        <StarRating Value="cafe.Rating" />
+                        <a href="@($"cafes/{cafe.Id}#why")">(@cafe.ReviewCount reviews)</a>
+                        <span>@cafe.PriceRange</span>
+                    </div>
+                </div>
+                <a class="cs-btn cs-btn--outline write-btn" href="@($"review/cafe?cafeId={cafe.Id}")">
+                    <Icon Name="edit" /> Write a review
+                </a>
+            </header>
+
+            <div class="gallery">
+                <div class="gallery-main"><Photo Src="@PhotoAt(0)" Alt="@($"Inside {cafe.Name}")" /></div>
+                <div class="gallery-side"><Photo Src="@PhotoAt(1)" Alt="@($"{cafe.Name} storefront")" /></div>
+                <div class="gallery-side"><Photo Src="@PhotoAt(2)" Alt="@($"Food and drinks at {cafe.Name}")" /></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cafe-bottom">
+        <div class="cs-container">
+            <div class="info-grid">
+                <PaperCard>
+                    <div class="about-body">
+                        <h2>About</h2>
+                        <p class="hours"><strong>Open until @cafe.OpenUntil,</strong> @cafe.Hours</p>
+                        <p class="addr"><Icon Name="pin" /> <span>@cafe.Address</span></p>
+                        <div class="links">
+                            @if (!string.IsNullOrWhiteSpace(cafe.Website))
+                            {
+                                <a class="website" href="@cafe.Website" target="_blank" rel="noopener"><Icon Name="globe" /> Website</a>
+                            }
+                            @foreach (var amenity in VisibleAmenities)
+                            {
+                                <TagPill Text="@amenity" />
+                            }
+                            @if (cafe.Amenities.Count > 2)
+                            {
+                                <button type="button" class="more-btn" @onclick="() => showAllAmenities = !showAllAmenities">
+                                    @(showAllAmenities ? "Less" : "...")
+                                </button>
+                            }
+                        </div>
+                    </div>
+                </PaperCard>
+
+                <div class="why" id="why">
+                    <h2>Why people love this</h2>
+                    @if (cafe.TopReviews.Count == 0)
+                    {
+                        <p>No reviews yet. Be the first!</p>
+                    }
+                    else
+                    {
+                        var review = cafe.TopReviews[reviewIndex];
+                        <article class="why-card">
+                            <div class="why-head">
+                                <StarRating Value="review.Rating" Size=".8rem" />
+                                <strong>@review.Author</strong>
+                                <em>@review.Date.ToString("MMM d")</em>
+                            </div>
+                            <p class="why-text @(expanded ? "" : "clamp")">@review.Text</p>
+                            <div class="why-actions">
+                                <button type="button" class="link-btn" @onclick="() => expanded = !expanded">
+                                    @(expanded ? "Show less" : "Read more...")
+                                </button>
+                                @if (cafe.TopReviews.Count > 1)
+                                {
+                                    <button type="button" class="next-btn" aria-label="Next review" @onclick="NextReview">
+                                        <Icon Name="chevron" StrokeWidth="2.5" />
+                                    </button>
+                                }
+                            </div>
+                        </article>
+                    }
+                    <div class="why-summary">
+                        <StarRating Value="cafe.Rating" />
+                        <span>(@cafe.ReviewCount reviews)</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="featured-title"><h2>Featured Drinks</h2></div>
+            <div class="drinks-grid">
+                @foreach (var drink in cafe.Menu)
+                {
+                    <a class="drink-tile" href="@($"review/drink?cafeId={cafe.Id}&drinkId={drink.Id}")" title="Rate this drink">
+                        <div class="drink-photo"><Photo Src="@drink.ImageUrl" Alt="@drink.Name" /></div>
+                        <span>@drink.Name</span>
+                    </a>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+
+    private CafeInfo? cafe;
+    private bool loading = true;
+    private bool showAllAmenities;
+    private int reviewIndex;
+    private bool expanded;
+
+    private IEnumerable<string> VisibleAmenities =>
+        cafe is null ? Enumerable.Empty<string>()
+        : showAllAmenities ? cafe.Amenities
+        : cafe.Amenities.Take(2);
+
+    private string? PhotoAt(int index) =>
+        cafe is not null && index < cafe.PhotoUrls.Count ? cafe.PhotoUrls[index] : null;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        loading = true;
+        cafe = await Cafes.GetCafeAsync(Id);
+        reviewIndex = 0;
+        expanded = false;
+        showAllAmenities = false;
+        loading = false;
+    }
+
+    private void NextReview()
+    {
+        if (cafe is null || cafe.TopReviews.Count == 0) return;
+        reviewIndex = (reviewIndex + 1) % cafe.TopReviews.Count;
+        expanded = false;
+    }
+}

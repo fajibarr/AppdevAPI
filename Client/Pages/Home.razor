@@ -34,6 +34,21 @@
 </section>
 
 <div class="ticker">
-    <span>CAFE LOCATIONS:</span>
-    <span>QUEZON CITY</span> <span>•</span> <span>MANILA</span> <span>•</span>  <span>MAKATI</span> <span>•</span> <span>TAGUIG</span> <span>•</span>  <span>MUNTINLUPA</span> <span>•</span>  <span>VALENZUELA</span> <span>•</span> 
+    <div class="ticker-track">
+        @for (var copy = 0; copy < 2; copy++)
+        {
+            <span class="ticker-group" aria-hidden="@(copy == 1 ? "true" : "false")">
+                <span class="ticker-label">Cafe locations:</span>
+                @foreach (var city in cities)
+                {
+                    <span>@city</span>
+                    <span>•</span>
+                }
+            </span>
+        }
+    </div>
 </div>
+
+@code {
+    private readonly string[] cities = { "Quezon City", "Manila", "Makati", "Taguig", "Muntinlupa", "Valenzuela" };
+}

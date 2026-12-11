@@ -1,0 +1,189 @@
+﻿.profile {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Header. The bean pattern is a stand-in: export the coffee-bean photo from the
+   design into wwwroot/images and use url(../images/profile-cover.jpg) instead. */
+.profile-hero {
+    position: relative;
+    padding: 3rem 1.5rem 2.5rem;
+    color: #fff;
+    background-color: #4a2a1c;
+    background-image:
+        linear-gradient(rgba(60, 30, 15, .25), rgba(60, 30, 15, .5)),
+        radial-gradient(ellipse 22px 15px at 30px 30px, #8d5634 60%, transparent 63%),
+        radial-gradient(ellipse 15px 22px at 85px 75px, #7a4628 60%, transparent 63%),
+        radial-gradient(ellipse 20px 14px at 70px 20px, #6b3c22 60%, transparent 63%);
+    background-size: auto, 110px 100px, 110px 100px, 110px 100px;
+}
+
+.edit-btn {
+    position: absolute;
+    top: 1rem;
+    right: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: .3rem;
+    padding: .35rem .75rem;
+    border: 0;
+    border-radius: 8px;
+    background: var(--ink);
+    color: #fff;
+    font: 500 .65rem 'Poppins', sans-serif;
+}
+
+    .edit-btn:disabled { opacity: .85; cursor: not-allowed; }
+
+.hero-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2.5rem;
+    max-width: 62rem;
+    margin: 0 auto;
+}
+
+.avatar {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 11rem;
+    height: 11rem;
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--cream);
+    color: #000;
+}
+
+    .avatar svg { width: 55%; height: 55%; fill: currentColor; }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+.profile-info {
+    flex: 1;
+    min-width: 16rem;
+}
+
+    .profile-info h1 {
+        margin: 0;
+        font-size: 1.6rem;
+        font-weight: 600;
+    }
+
+.bio {
+    margin: .25rem 0 1.5rem;
+    font-style: italic;
+}
+
+.stats {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 1rem;
+}
+
+.stat {
+    min-width: 9rem;
+    padding: .6rem 1.25rem;
+    border-radius: 4px;
+    background: var(--sand);
+    color: var(--ink);
+    text-align: center;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, .25);
+}
+
+    .stat strong { display: block; font-size: 1.2rem; }
+    .stat > span { font-size: .72rem; font-weight: 500; }
+
+.create-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+}
+
+.create-card {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+.create-illus {
+    color: #4a2a1c;
+    font-size: 4.5rem;
+    line-height: 0;
+}
+
+.create-card h3 { margin: 0 0 .2rem; font-size: .9rem; font-weight: 700; }
+.create-card p { margin: 0 0 .75rem; font-size: .78rem; }
+
+.archive-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .6rem;
+    margin-bottom: 1.25rem;
+}
+
+    .archive-filters button {
+        padding: .3rem 1rem;
+        border: 0;
+        border-radius: 999px;
+        background: var(--cream);
+        color: var(--ink);
+        font: 600 .78rem 'Poppins', sans-serif;
+        cursor: pointer;
+    }
+
+        .archive-filters button.active { background: var(--orange); }
+
+.archive-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.archive {
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+.archive-icon {
+    padding-right: 1rem;
+    border-right: 1px solid #cdb79a;
+    color: #4a2a1c;
+    font-size: 3rem;
+    line-height: 0;
+}
+
+.archive-main {
+    min-width: 0;
+    padding-right: 1rem;
+    border-right: 1px solid #cdb79a;
+}
+
+    .archive-main h3 { margin: 0; font-size: .85rem; font-weight: 700; }
+    .archive-main small { display: block; font-size: .65rem; }
+
+    .archive-main p {
+        margin: .4rem 0 0;
+        overflow: hidden;
+        font-size: .8rem;
+        font-style: italic;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+.archive-date { font-size: .78rem; }
+
+.empty { opacity: .85; }
+
+@media (max-width: 640px) {
+    .stats { justify-content: flex-start; }
+    .archive { grid-template-columns: auto 1fr; row-gap: .5rem; }
+    .archive-main { padding-right: 0; border-right: 0; }
+    .archive-date { grid-column: 2; }
+    .archive ::deep .stars { grid-column: 2; }
+}

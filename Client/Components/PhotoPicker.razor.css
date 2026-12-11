@@ -1,0 +1,39 @@
+﻿.picker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem;
+}
+
+.picker-files {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: .72rem;
+}
+
+    .picker-files li {
+        padding: .1rem .6rem;
+        border-radius: 999px;
+        background: #ead9c4;
+    }
+
+.picker-clear {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #a32d2d;
+    font: 500 .72rem 'Poppins', sans-serif;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.picker-error {
+    width: 100%;
+    margin: 0;
+    color: #a32d2d;
+    font-size: .72rem;
+}

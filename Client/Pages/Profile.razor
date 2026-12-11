@@ -1,0 +1,132 @@
+﻿@page "/profile"
+@layout AppLayout
+@inject CafeService Cafes
+@inject AuthService Auth
+
+<PageTitle>Profile - CafeScape</PageTitle>
+
+@if (profile is null)
+{
+    <div class="cs-page cs-page--brown"><p>Loading profile...</p></div>
+}
+else
+{
+    <div class="profile">
+        <section class="profile-hero">
+            @* TODO: Edit Profile screen is not in the designs yet *@
+            <button type="button" class="edit-btn" disabled title="Coming soon">
+                <Icon Name="edit" /> Edit Profile
+            </button>
+
+            <div class="hero-inner">
+                <div class="avatar">
+                    @if (string.IsNullOrWhiteSpace(profile.AvatarUrl))
+                    {
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="12" cy="7.5" r="4.5" />
+                            <path d="M3 22c0-5 4-8 9-8s9 3 9 8z" />
+                        </svg>
+                    }
+                    else
+                    {
+                        <img src="@profile.AvatarUrl" alt="Profile picture" />
+                    }
+                </div>
+
+                <div class="profile-info">
+                    <h1>@("@" + profile.Username)</h1>
+                    <p class="bio">@profile.Bio</p>
+
+                    <div class="stats">
+                        <div class="stat">
+                            <strong>@profile.Reviews.Count</strong>
+                            <span>Published Reviews</span>
+                        </div>
+                        <div class="stat">
+                            <strong><span aria-hidden="true">🔥</span> @profile.StreakDays @(profile.StreakDays == 1 ? "day" : "days")</strong>
+                            <span>Current Streak</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="cs-page cs-page--brown">
+            <div class="cs-container">
+                <h2 class="cs-heading">Create Review</h2>
+                <div class="create-grid">
+                    <PaperCard>
+                        <div class="create-card">
+                            <span class="create-illus"><Icon Name="bag" StrokeWidth="1" /></span>
+                            <div>
+                                <h3>Cafe Review</h3>
+                                <p>Rate the service and ambiance of the cafe.</p>
+                                <a class="cs-btn cs-btn--tan" href="review/cafe">Post a Cafe Review</a>
+                            </div>
+                        </div>
+                    </PaperCard>
+
+                    <PaperCard>
+                        <div class="create-card">
+                            <span class="create-illus"><Icon Name="cups" StrokeWidth="1" /></span>
+                            <div>
+                                <h3>Drink Review</h3>
+                                <p>Rate the price, quality, and taste.</p>
+                                <a class="cs-btn cs-btn--tan" href="review/drink">Post a Drink Review</a>
+                            </div>
+                        </div>
+                    </PaperCard>
+                </div>
+
+                <h2 class="cs-heading">My Review Archives</h2>
+                <div class="archive-filters">
+                    <button type="button" class="@(filter is null ? "active" : "")" @onclick="() => filter = null">All (@profile.Reviews.Count)</button>
+                    <button type="button" class="@(filter == ReviewKind.Cafe ? "active" : "")" @onclick="() => filter = ReviewKind.Cafe">Cafe (@CountOf(ReviewKind.Cafe))</button>
+                    <button type="button" class="@(filter == ReviewKind.Drink ? "active" : "")" @onclick="() => filter = ReviewKind.Drink">Menu (@CountOf(ReviewKind.Drink))</button>
+                </div>
+
+                @if (!Shown.Any())
+                {
+                    <p class="empty">No reviews here yet.</p>
+                }
+
+                <div class="archive-list">
+                    @foreach (var review in Shown)
+                    {
+                        <PaperCard>
+                            <div class="archive">
+                                <span class="archive-icon">
+                                    <Icon Name="@(review.Kind == ReviewKind.Cafe ? "bag" : "cups")" StrokeWidth="1" />
+                                </span>
+                                <div class="archive-main">
+                                    <h3>@review.Title</h3>
+                                    <small>@review.TypeLabel</small>
+                                    <p>“@review.Text”</p>
+                                </div>
+                                <span class="archive-date">@review.Date.ToString("MMM d")</span>
+                                <StarRating Value="review.Rating" ShowValue="true" />
+                            </div>
+                        </PaperCard>
+                    }
+                </div>
+            </div>
+        </section>
+    </div>
+}
+
+@code {
+    private UserProfile? profile;
+    private ReviewKind? filter;
+
+    private IEnumerable<ReviewSummary> Shown =>
+        profile is null ? Enumerable.Empty<ReviewSummary>()
+        : filter is null ? profile.Reviews
+        : profile.Reviews.Where(r => r.Kind == filter);
+
+    private int CountOf(ReviewKind kind) => profile?.Reviews.Count(r => r.Kind == kind) ?? 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        profile = await Cafes.GetMyProfileAsync(Auth.CurrentUser?.Username);
+    }
+}

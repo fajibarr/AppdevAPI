@@ -1,0 +1,185 @@
+﻿@page "/review/drink"
+@layout AppLayout
+@inject CafeService Cafes
+@inject NavigationManager Nav
+
+<PageTitle>Rate a Drink - CafeScape</PageTitle>
+
+<div class="cs-page cs-page--wood-light rf-page">
+    <h1 class="cs-page-title cs-page-title--brown">Rate a Drink</h1>
+
+    <div class="rf-card">
+        <EditForm EditContext="editContext" OnValidSubmit="Submit">
+            <DataAnnotationsValidator />
+
+            <div class="rf-top">
+                <div>
+                    <div class="rf-field">
+                        <label class="rf-label" for="cafe">Cafe and Branch:</label>
+                        <div class="rf-search">
+                            <Icon Name="search" />
+                            <input id="cafe" class="cs-input-dark" list="cafe-options" autocomplete="off"
+                                   placeholder="Search for a cafe to review..."
+                                   @bind="model.CafeName" @bind:event="oninput" @bind:after="OnCafeChanged" />
+                        </div>
+                        <datalist id="cafe-options">
+                            @foreach (var cafe in cafes)
+                            {
+                                <option value="@cafe.DisplayName"></option>
+                            }
+                        </datalist>
+                        <ValidationMessage For="() => model.CafeName" />
+                    </div>
+
+                    <div class="rf-field">
+                        <label class="rf-label" for="drink">Menu Drink:</label>
+                        <InputSelect id="drink" class="cs-input-dark" @bind-Value="model.DrinkId" disabled="@(menuCafeId is null)">
+                            <option value="0">@(menuCafeId is null ? "Choose a cafe first" : "Select a drink in the menu.")</option>
+                            @foreach (var drink in menu)
+                            {
+                                <option value="@drink.Id">@drink.Name</option>
+                            }
+                        </InputSelect>
+                        <ValidationMessage For="() => model.DrinkId" />
+                    </div>
+                </div>
+
+                <div class="rf-field">
+                    <span class="rf-label">Overall Drink Rating:</span>
+                    <StarRating Value="model.Rating" ValueChanged="SetRating" ReadOnly="false" Size="2rem" />
+                    <ValidationMessage For="() => model.Rating" />
+                </div>
+            </div>
+
+            <hr class="rf-divider" />
+
+            <div class="rf-inline">
+                <span class="rf-section">How is it served?</span>
+                <div class="rf-segment" role="group" aria-label="How is it served?">
+                    @foreach (var option in servedOptions)
+                    {
+                        <button type="button" class="@(model.Served == option ? "active" : "")"
+                                aria-pressed="@(model.Served == option ? "true" : "false")"
+                                @onclick="() => SetServed(option)">@option</button>
+                    }
+                </div>
+            </div>
+            <ValidationMessage For="() => model.Served" />
+
+            <h2 class="rf-section">How did it taste?</h2>
+            <p class="rf-hint">Select all that applies.</p>
+            <div class="rf-tags">
+                @foreach (var tag in CafeService.TasteTags)
+                {
+                    <TagPill Text="@tag" Selectable="true" Selected="@(model.Tastes.Contains(tag))"
+                             SelectedChanged="@(isOn => Toggle(model.Tastes, tag, isOn))" />
+                }
+            </div>
+
+            <label class="rf-section" for="comment">Your Comment / Review</label>
+            <InputTextArea id="comment" class="rf-comment" rows="4"
+                           placeholder="Write down your thoughts about the drink. Would you recommend this drink?"
+                           @bind-Value="model.Comment" />
+            <ValidationMessage For="() => model.Comment" />
+
+            <div class="rf-inline">
+                <span class="rf-section">Upload Photos (optional)</span>
+                <PhotoPicker FileNames="model.PhotoNames" />
+            </div>
+
+            @if (error is not null)
+            {
+                <p class="rf-error">@error</p>
+            }
+
+            <div class="rf-actions">
+                <a class="cs-btn cs-btn--light" href="profile">Cancel</a>
+                <button type="submit" class="cs-btn cs-btn--dark" disabled="@busy">
+                    @(busy ? "Posting..." : "Post Drink Review")
+                </button>
+            </div>
+        </EditForm>
+    </div>
+</div>
+
+@code {
+    [SupplyParameterFromQuery] public int? CafeId { get; set; }
+    [SupplyParameterFromQuery] public int? DrinkId { get; set; }
+
+    private readonly DrinkReviewForm model = new();
+    private readonly string[] servedOptions = { "Hot", "Iced" };
+    private List<CafeSummary> cafes = new();
+    private List<DrinkItem> menu = new();
+    private int? menuCafeId;
+    private bool busy;
+    private string? error;
+
+    // Lets the validation messages update as soon as a field is fixed
+    // (needed for the stars, Hot/Iced and the cafe box, which are not Blazor Input components).
+    private EditContext editContext = null!;
+
+    protected override void OnInitialized() => editContext = new EditContext(model);
+
+    private void Changed(string field) => editContext.NotifyFieldChanged(new FieldIdentifier(model, field));
+
+    protected override async Task OnInitializedAsync()
+    {
+        cafes = await Cafes.GetCafesAsync();
+
+        // Coming from a cafe page (clicked a featured drink): fill in the cafe and drink.
+        var start = cafes.FirstOrDefault(c => c.Id == CafeId);
+        if (start is not null)
+        {
+            model.CafeName = start.DisplayName;
+            await LoadMenu(start.Id);
+            if (DrinkId is int id && menu.Any(d => d.Id == id)) model.DrinkId = id;
+        }
+    }
+
+    // Runs after every keystroke in the cafe box; loads the menu once the text matches a cafe.
+    private async Task OnCafeChanged()
+    {
+        Changed(nameof(model.CafeName));
+
+        var cafe = cafes.FirstOrDefault(c => c.DisplayName == model.CafeName);
+        if (cafe?.Id == menuCafeId) return;
+
+        model.DrinkId = 0;
+        menu = new();
+        menuCafeId = null;
+        if (cafe is not null) await LoadMenu(cafe.Id);
+    }
+
+    private async Task LoadMenu(int cafeId)
+    {
+        menu = await Cafes.GetMenuAsync(cafeId);
+        menuCafeId = cafeId;
+    }
+
+    private void SetRating(double stars)
+    {
+        model.Rating = (int)stars;
+        Changed(nameof(model.Rating));
+    }
+
+    private void SetServed(string option)
+    {
+        model.Served = option;
+        Changed(nameof(model.Served));
+    }
+
+    private static void Toggle(List<string> list, string tag, bool isOn)
+    {
+        if (isOn && !list.Contains(tag)) list.Add(tag);
+        if (!isOn) list.Remove(tag);
+    }
+
+    private async Task Submit()
+    {
+        busy = true;
+        error = await Cafes.SubmitDrinkReviewAsync(model);
+        busy = false;
+
+        if (error is null) Nav.NavigateTo("profile");
+    }
+}
