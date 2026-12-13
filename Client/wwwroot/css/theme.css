@@ -27,22 +27,19 @@
 .cs-page--brown { background: var(--page-brown); }
 .cs-page--mauve { background: var(--mauve); }
 
-/* Wood backgrounds (Review a Cafe / Rate a Drink).
-   These gradients are a stand-in. To use the real texture, export it from the
-   design file into wwwroot/images and replace background-image with url(../images/wood-dark.png). */
-.cs-page--wood-dark {
-    background-color: var(--wood);
-    background-image:
-        repeating-radial-gradient(ellipse 60% 40% at 25% 35%, rgba(70, 38, 14, .22) 0 2px, transparent 2px 16px),
-        repeating-radial-gradient(ellipse 50% 70% at 80% 75%, rgba(70, 38, 14, .18) 0 2px, transparent 2px 18px);
+/* Wood backgrounds (Review a Cafe / Rate a Drink; Home uses the same image).
+   wood-pattern-bg.png is see-through dark grain, so the background color decides the wood's color. */
+.cs-page--wood-dark,
+.cs-page--wood-light {
+    background-image: url(../images/wood-pattern-bg.png);
+    background-repeat: repeat;
 }
 
-.cs-page--wood-light {
-    background-color: var(--sand);
-    background-image:
-        repeating-radial-gradient(ellipse 60% 40% at 25% 35%, rgba(214, 150, 60, .35) 0 2px, transparent 2px 16px),
-        repeating-radial-gradient(ellipse 50% 70% at 80% 75%, rgba(214, 150, 60, .30) 0 2px, transparent 2px 18px);
+.cs-page--wood-dark {
+    background-color: var(--wood);
+    background-image: url(../images/wood-pattern-bg.png), url(../images/wood-pattern-bg.png); /* doubled so the grain shows on dark wood */
 }
+.cs-page--wood-light { background-color: var(--sand); }
 
 .cs-container {
     max-width: 62rem;

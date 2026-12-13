@@ -32,9 +32,10 @@
     background: var(--ink);
     color: #fff;
     font: 500 .65rem 'Poppins', sans-serif;
+    text-decoration: none;
 }
 
-    .edit-btn:disabled { opacity: .85; cursor: not-allowed; }
+    .edit-btn:hover { color: var(--orange); }
 
 .hero-inner {
     display: flex;
@@ -110,9 +111,10 @@
 }
 
 .create-illus {
-    color: #4a2a1c;
-    font-size: 4.5rem;
-    line-height: 0;
+    flex-shrink: 0;
+    width: 5.5rem;
+    height: 5.5rem;
+    object-fit: contain;
 }
 
 .create-card h3 { margin: 0 0 .2rem; font-size: .9rem; font-weight: 700; }
@@ -153,10 +155,14 @@
 .archive-icon {
     padding-right: 1rem;
     border-right: 1px solid #cdb79a;
-    color: #4a2a1c;
-    font-size: 3rem;
     line-height: 0;
 }
+
+    .archive-icon img {
+        width: 3.5rem;
+        height: 3.5rem;
+        object-fit: contain;
+    }
 
 .archive-main {
     min-width: 0;

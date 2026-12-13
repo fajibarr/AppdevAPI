@@ -1,0 +1,199 @@
+﻿.edit-title {
+    margin: 0;
+    color: #fff;
+    font-size: 1.9rem;
+    font-weight: 700;
+}
+
+.edit-sub {
+    margin: .25rem 0 2rem;
+    font-size: .9rem;
+}
+
+/* ---------- Photos ---------- */
+.photo-grid {
+    display: grid;
+    grid-template-columns: minmax(14rem, 1fr) 2.2fr;
+    align-items: stretch;
+    gap: 1.25rem;
+}
+
+    .photo-grid ::deep .paper-card { height: 100%; }
+
+.photo-card h2 {
+    margin: 0 0 .5rem;
+    font-size: .9rem;
+    font-weight: 700;
+}
+
+.photo-card p {
+    margin: 0 0 1rem;
+    font-size: .85rem;
+}
+
+.avatar-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .6rem;
+}
+
+    .avatar-card h2 { align-self: flex-start; }
+
+.avatar-preview {
+    display: grid;
+    place-items: center;
+    width: min(100%, 13rem);
+    aspect-ratio: 1;
+    overflow: hidden;
+    border: 1px solid var(--ink);
+    border-radius: 50%;
+    color: #000;
+}
+
+    .avatar-preview svg { width: 55%; height: 55%; fill: currentColor; }
+    .avatar-preview img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Same stand-in pattern as the profile header until a cover is uploaded */
+.cover-preview {
+    height: clamp(8rem, 20vw, 12rem);
+    background-color: #a87a58;
+    background-image:
+        radial-gradient(ellipse 22px 15px at 30px 30px, #7a4628 60%, transparent 63%),
+        radial-gradient(ellipse 15px 22px at 85px 75px, #6b3c22 60%, transparent 63%),
+        radial-gradient(ellipse 20px 14px at 70px 20px, #8d5634 60%, transparent 63%);
+    background-size: 110px 100px;
+    background-position: center;
+}
+
+    .cover-preview[style*="url"] { background-size: cover; }
+
+.cover-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 1.5rem;
+    margin-top: 1rem;
+}
+
+.photo-btn { font-size: .85rem; }
+
+.text-btn {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: 500 .7rem 'Poppins', sans-serif;
+    cursor: pointer;
+}
+
+    .text-btn:hover { text-decoration: underline; }
+
+.photo-error {
+    margin: .75rem 0 0;
+    color: #ffd2c2;
+    font-size: .8rem;
+}
+
+.edit-divider {
+    margin: 2.5rem 0 3rem;
+    border: 0;
+    border-top: 1px solid rgba(255, 255, 255, .7);
+    opacity: 1;
+}
+
+/* ---------- Form sections ---------- */
+.edit-section {
+    max-width: 56rem;
+    margin: 0 auto 2.5rem;
+}
+
+.section-title {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+.section-sub {
+    margin: .15rem 0 1.25rem;
+    font-size: .85rem;
+}
+
+.field {
+    margin: 0 0 1rem 1.5rem;
+}
+
+    .field label {
+        display: block;
+        margin-bottom: .4rem;
+        font-size: .85rem;
+        font-weight: 600;
+    }
+
+    .field small {
+        display: block;
+        margin: .4rem 0 0 1.5rem;
+        font-size: .78rem;
+    }
+
+/* InputText / InputTextArea / ValidationMessage are separate components, so ::deep is needed */
+.field ::deep .edit-input {
+    display: block;
+    width: calc(100% - 1.5rem);
+    margin-left: 1.5rem;
+    padding: .6rem 1rem;
+    border: 1px solid #5e4a3e;
+    border-radius: 10px;
+    background: #F6EADB;
+    color: var(--ink);
+    font: italic .82rem 'Poppins', sans-serif;
+}
+
+    .field ::deep .edit-input:focus {
+        outline: 2px solid var(--orange);
+        outline-offset: 1px;
+    }
+
+.field ::deep .edit-textarea {
+    min-height: 6rem;
+    resize: vertical;
+}
+
+.field ::deep .validation-message {
+    margin: .3rem 0 0 1.5rem;
+    color: #a32d2d;
+    font-size: .75rem;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: .75rem;
+    margin-top: 1.5rem;
+}
+
+    .actions .cs-btn { min-width: 9rem; }
+
+.link-btn {
+    margin-right: 2rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: 500 .78rem 'Poppins', sans-serif;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+@media (max-width: 720px) {
+    .photo-grid { grid-template-columns: 1fr; }
+    .field { margin-left: 0; }
+    .field small, .field ::deep .validation-message { margin-left: 0; }
+    .field ::deep .edit-input { width: 100%; margin-left: 0; }
+    .link-btn { margin-right: auto; }
+}

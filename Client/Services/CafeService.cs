@@ -19,6 +19,13 @@ public class CafeService
     private static readonly List<ReviewSummary> myReviews = BuildMyReviews();
     private static int nextReviewId = 100;
 
+    // The signed-in user's profile (sample). Null username = use the one from login.
+    private static string? myUsername;
+    private static string myBio = "Coffee lover from Quezon City.";
+    private static string? myEmail;
+    private static string? myAvatarUrl;
+    private static string? myCoverUrl;
+
     private static Task FakeNetwork() => Task.Delay(150);
 
     public async Task<List<CafeSummary>> GetCafesAsync()
@@ -50,16 +57,63 @@ public class CafeService
                     .ToList();
     }
 
-    public async Task<UserProfile> GetMyProfileAsync(string? username)
+    public async Task<UserProfile> GetMyProfileAsync(string? username, string? email = null)
     {
         await FakeNetwork();
         return new UserProfile
         {
-            Username = string.IsNullOrWhiteSpace(username) ? "Username" : username,
-            Bio = "Coffee lover from Quezon City.",
+            Username = myUsername ?? (string.IsNullOrWhiteSpace(username) ? "Username" : username),
+            Bio = myBio,
+            Email = myEmail ?? email ?? "youremail@gmail.com",
+            AvatarUrl = myAvatarUrl,
+            CoverUrl = myCoverUrl,
             StreakDays = 1,
             Reviews = myReviews.OrderByDescending(r => r.Date).ToList()
         };
+    }
+
+    // ---------- Edit Profile (sample: kept in memory until the page reloads) ----------
+    // Each returns null on success, or an error message.
+
+    public async Task<string?> UpdateProfileAsync(EditProfileForm form)
+    {
+        await FakeNetwork();
+        myUsername = form.Username.Trim();
+        myBio = form.Bio?.Trim() ?? "";
+        return null;
+    }
+
+    // Photos are passed as data URLs for now. TODO (backend): upload the file and store its URL.
+    public async Task<string?> UpdateAvatarAsync(string? dataUrl)
+    {
+        await FakeNetwork();
+        myAvatarUrl = dataUrl;
+        return null;
+    }
+
+    public async Task<string?> UpdateCoverAsync(string? dataUrl)
+    {
+        await FakeNetwork();
+        myCoverUrl = dataUrl;
+        return null;
+    }
+
+    public async Task<string?> UpdateEmailAsync(ChangeEmailForm form, string currentEmail)
+    {
+        await FakeNetwork();
+        var email = form.Email.Trim();
+        if (string.Equals(email, currentEmail, StringComparison.OrdinalIgnoreCase))
+            return "That is already your email address.";
+        myEmail = email;
+        return null;
+    }
+
+    public async Task<string?> ChangePasswordAsync(ChangePasswordForm form)
+    {
+        await FakeNetwork();
+        // Same fake password as AuthService, so you can test the error message.
+        if (form.CurrentPassword != "password123") return "Your current password is incorrect.";
+        return null;
     }
 
     // Returns null on success, or an error message (same pattern as AuthService).

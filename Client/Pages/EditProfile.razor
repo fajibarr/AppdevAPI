@@ -1,0 +1,305 @@
+﻿@page "/profile/edit"
+@layout AppLayout
+@inject CafeService Cafes
+@inject AuthService Auth
+
+<PageTitle>Edit Profile - CafeScape</PageTitle>
+
+<div class="cs-page cs-page--brown edit-page">
+    <div class="cs-container">
+        <h1 class="edit-title">Edit Profile</h1>
+        <p class="edit-sub">Update how you appear to other coffee lovers and manage your sign-in details.</p>
+
+        @if (profile is null)
+        {
+            <p>Loading...</p>
+        }
+        else
+        {
+            @* ---------- Photos (saved as soon as you pick one) ---------- *@
+            <div class="photo-grid">
+                <PaperCard>
+                    <div class="photo-card avatar-card">
+                        <h2>Display Photo</h2>
+                        <div class="avatar-preview">
+                            @if (string.IsNullOrWhiteSpace(profile.AvatarUrl))
+                            {
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <circle cx="12" cy="7.5" r="4.5" />
+                                    <path d="M3 22c0-5 4-8 9-8s9 3 9 8z" />
+                                </svg>
+                            }
+                            else
+                            {
+                                <img src="@profile.AvatarUrl" alt="Your display photo" />
+                            }
+                        </div>
+                        <label class="cs-btn cs-btn--tan photo-btn">
+                            Change Photo
+                            <InputFile OnChange="ChangeAvatar" accept="image/*" class="visually-hidden" />
+                        </label>
+                        @if (!string.IsNullOrWhiteSpace(profile.AvatarUrl))
+                        {
+                            <button type="button" class="text-btn" @onclick="RemoveAvatar">Remove Photo</button>
+                        }
+                    </div>
+                </PaperCard>
+
+                <PaperCard>
+                    <div class="photo-card">
+                        <h2>Cover Photo</h2>
+                        <p>The wide banner shown at the top of your profile page.</p>
+                        <div class="cover-preview" style="@CoverStyle"></div>
+                        <div class="cover-actions">
+                            @if (!string.IsNullOrWhiteSpace(profile.CoverUrl))
+                            {
+                                <button type="button" class="text-btn" @onclick="RemoveCover">Remove Photo</button>
+                            }
+                            <label class="cs-btn cs-btn--tan photo-btn">
+                                Change Cover Photo
+                                <InputFile OnChange="ChangeCover" accept="image/*" class="visually-hidden" />
+                            </label>
+                        </div>
+                    </div>
+                </PaperCard>
+            </div>
+
+            @if (photoError is not null)
+            {
+                <p class="photo-error">@photoError</p>
+            }
+
+            <hr class="edit-divider" />
+
+            @* ---------- Public profile ---------- *@
+            <section class="edit-section">
+                <PaperCard Color="var(--sand)">
+                    <EditForm Model="profileForm" OnValidSubmit="SaveProfile">
+                        <DataAnnotationsValidator />
+                        <h2 class="section-title">Public Profile</h2>
+                        <p class="section-sub">This is what other reviewers see next to your posts.</p>
+
+                        <div class="field">
+                            <label for="username">Username</label>
+                            <InputText id="username" class="edit-input" placeholder="Username" @bind-Value="profileForm.Username" />
+                            <small>3 to 20 characters: letters, numbers, dots and underscores.</small>
+                            <ValidationMessage For="() => profileForm.Username" />
+                        </div>
+
+                        <div class="field">
+                            <label for="bio">Bio</label>
+                            <InputTextArea id="bio" class="edit-input edit-textarea" rows="4"
+                                           placeholder="Tell people what you like to brew and drink."
+                                           @bind-Value="profileForm.Bio" />
+                            <ValidationMessage For="() => profileForm.Bio" />
+                        </div>
+
+                        <StatusLine Text="@profileStatus" IsError="profileIsError" />
+
+                        <div class="actions">
+                            <button type="button" class="cs-btn cs-btn--light" @onclick="ResetProfile">Cancel</button>
+                            <button type="submit" class="cs-btn cs-btn--dark" disabled="@savingProfile">Save Changes</button>
+                        </div>
+                    </EditForm>
+                </PaperCard>
+            </section>
+
+            @* ---------- Email ---------- *@
+            <section class="edit-section">
+                <PaperCard Color="var(--sand)">
+                    <EditForm Model="emailForm" OnValidSubmit="SaveEmail">
+                        <DataAnnotationsValidator />
+                        <h2 class="section-title">Email address</h2>
+                        <p class="section-sub">Used to sign in and for account notices. It is never shown publicly.</p>
+
+                        <div class="field">
+                            <label for="email">Email</label>
+                            <InputText id="email" type="email" class="edit-input" placeholder="youremail@gmail.com" @bind-Value="emailForm.Email" />
+                            <small>We will send a confirmation link to the new address before the change takes effect.</small>
+                            <ValidationMessage For="() => emailForm.Email" />
+                        </div>
+
+                        <StatusLine Text="@emailStatus" IsError="emailIsError" />
+
+                        <div class="actions">
+                            <button type="submit" class="cs-btn cs-btn--dark" disabled="@savingEmail">Update email</button>
+                        </div>
+                    </EditForm>
+                </PaperCard>
+            </section>
+
+            @* ---------- Password ---------- *@
+            <section class="edit-section">
+                <PaperCard Color="var(--sand)">
+                    <EditForm Model="passwordForm" OnValidSubmit="SavePassword">
+                        <DataAnnotationsValidator />
+                        <h2 class="section-title">Password</h2>
+                        <p class="section-sub">Choose a strong password you do not use anywhere else.</p>
+
+                        <div class="field">
+                            <label for="current">Current password</label>
+                            <InputText id="current" type="password" class="edit-input" placeholder="Enter current password"
+                                       autocomplete="current-password" @bind-Value="passwordForm.CurrentPassword" />
+                            <ValidationMessage For="() => passwordForm.CurrentPassword" />
+                        </div>
+
+                        <div class="field">
+                            <label for="new">New password</label>
+                            <InputText id="new" type="password" class="edit-input" placeholder="Enter new password"
+                                       autocomplete="new-password" @bind-Value="passwordForm.NewPassword" />
+                            <small>At least 8 characters, including a number and a symbol.</small>
+                            <ValidationMessage For="() => passwordForm.NewPassword" />
+                        </div>
+
+                        <div class="field">
+                            <label for="confirm">Confirm new password</label>
+                            <InputText id="confirm" type="password" class="edit-input" placeholder="Re-enter new password"
+                                       autocomplete="new-password" @bind-Value="passwordForm.ConfirmPassword" />
+                            <ValidationMessage For="() => passwordForm.ConfirmPassword" />
+                        </div>
+
+                        <StatusLine Text="@passwordStatus" IsError="passwordIsError" />
+
+                        <div class="actions">
+                            @* TODO: no password-reset flow yet *@
+                            <button type="button" class="link-btn" @onclick="ForgotPassword">Forgot password?</button>
+                            <button type="submit" class="cs-btn cs-btn--dark" disabled="@savingPassword">Update password</button>
+                        </div>
+                    </EditForm>
+                </PaperCard>
+            </section>
+        }
+    </div>
+</div>
+
+@code {
+    private UserProfile? profile;
+
+    private EditProfileForm profileForm = new();
+    private ChangeEmailForm emailForm = new();
+    private ChangePasswordForm passwordForm = new();
+
+    private string? photoError;
+    private string? profileStatus, emailStatus, passwordStatus;
+    private bool profileIsError, emailIsError, passwordIsError;
+    private bool savingProfile, savingEmail, savingPassword;
+
+    private string CoverStyle => string.IsNullOrWhiteSpace(profile?.CoverUrl)
+        ? ""
+        : $"background-image: url('{profile.CoverUrl}');";
+
+    protected override async Task OnInitializedAsync()
+    {
+        profile = await Cafes.GetMyProfileAsync(Auth.CurrentUser?.Username, Auth.CurrentUser?.Email);
+        ResetProfile();
+        emailForm.Email = profile.Email;
+    }
+
+    private void ResetProfile()
+    {
+        if (profile is null) return;
+        profileForm = new EditProfileForm { Username = profile.Username, Bio = profile.Bio };
+        profileStatus = null;
+    }
+
+    private async Task SaveProfile()
+    {
+        savingProfile = true;
+        var error = await Cafes.UpdateProfileAsync(profileForm);
+        savingProfile = false;
+
+        profileIsError = error is not null;
+        profileStatus = error ?? "Profile saved.";
+        if (error is null && profile is not null)
+        {
+            profile.Username = profileForm.Username.Trim();
+            profile.Bio = profileForm.Bio.Trim();
+        }
+    }
+
+    private async Task SaveEmail()
+    {
+        if (profile is null) return;
+        savingEmail = true;
+        var error = await Cafes.UpdateEmailAsync(emailForm, profile.Email);
+        savingEmail = false;
+
+        emailIsError = error is not null;
+        emailStatus = error ?? "Email updated.";
+        if (error is null) profile.Email = emailForm.Email.Trim();
+    }
+
+    private async Task SavePassword()
+    {
+        savingPassword = true;
+        var error = await Cafes.ChangePasswordAsync(passwordForm);
+        savingPassword = false;
+
+        passwordIsError = error is not null;
+        passwordStatus = error ?? "Password updated.";
+        if (error is null) passwordForm = new ChangePasswordForm();
+    }
+
+    private void ForgotPassword()
+    {
+        passwordIsError = true;
+        passwordStatus = "Password reset is not available yet.";
+    }
+
+    // ---------- Photos ----------
+
+    private async Task ChangeAvatar(InputFileChangeEventArgs e)
+    {
+        var url = await ReadImageAsync(e.File, 400, 400);
+        if (url is null || profile is null) return;
+        await Cafes.UpdateAvatarAsync(url);
+        profile.AvatarUrl = url;
+    }
+
+    private async Task ChangeCover(InputFileChangeEventArgs e)
+    {
+        var url = await ReadImageAsync(e.File, 1600, 600);
+        if (url is null || profile is null) return;
+        await Cafes.UpdateCoverAsync(url);
+        profile.CoverUrl = url;
+    }
+
+    private async Task RemoveAvatar()
+    {
+        if (profile is null) return;
+        await Cafes.UpdateAvatarAsync(null);
+        profile.AvatarUrl = null;
+    }
+
+    private async Task RemoveCover()
+    {
+        if (profile is null) return;
+        await Cafes.UpdateCoverAsync(null);
+        profile.CoverUrl = null;
+    }
+
+    // Shrinks the picked image in the browser and turns it into a data URL for the preview.
+    private async Task<string?> ReadImageAsync(IBrowserFile file, int maxWidth, int maxHeight)
+    {
+        photoError = null;
+        if (!file.ContentType.StartsWith("image/"))
+        {
+            photoError = "Choose an image file (JPG or PNG).";
+            return null;
+        }
+
+        try
+        {
+            var resized = await file.RequestImageFileAsync("image/jpeg", maxWidth, maxHeight);
+            await using var stream = resized.OpenReadStream(maxAllowedSize: 5 * 1024 * 1024);
+            using var memory = new MemoryStream();
+            await stream.CopyToAsync(memory);
+            return $"data:image/jpeg;base64,{Convert.ToBase64String(memory.ToArray())}";
+        }
+        catch (Exception)
+        {
+            photoError = "That image could not be loaded. Try a smaller JPG or PNG.";
+            return null;
+        }
+    }
+}

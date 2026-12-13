@@ -12,11 +12,10 @@
 else
 {
     <div class="profile">
-        <section class="profile-hero">
-            @* TODO: Edit Profile screen is not in the designs yet *@
-            <button type="button" class="edit-btn" disabled title="Coming soon">
+        <section class="profile-hero" style="@HeroStyle">
+            <a class="edit-btn" href="profile/edit">
                 <Icon Name="edit" /> Edit Profile
-            </button>
+            </a>
 
             <div class="hero-inner">
                 <div class="avatar">
@@ -35,7 +34,7 @@ else
 
                 <div class="profile-info">
                     <h1>@("@" + profile.Username)</h1>
-                    <p class="bio">@profile.Bio</p>
+                    <p class="bio">@(string.IsNullOrWhiteSpace(profile.Bio) ? "No bio yet." : profile.Bio)</p>
 
                     <div class="stats">
                         <div class="stat">
@@ -57,7 +56,7 @@ else
                 <div class="create-grid">
                     <PaperCard>
                         <div class="create-card">
-                            <span class="create-illus"><Icon Name="bag" StrokeWidth="1" /></span>
+                            <img class="create-illus" src="images/cafe-review-logo.png" alt="" />
                             <div>
                                 <h3>Cafe Review</h3>
                                 <p>Rate the service and ambiance of the cafe.</p>
@@ -68,7 +67,7 @@ else
 
                     <PaperCard>
                         <div class="create-card">
-                            <span class="create-illus"><Icon Name="cups" StrokeWidth="1" /></span>
+                            <img class="create-illus" src="images/drink-review-logo.png" alt="" />
                             <div>
                                 <h3>Drink Review</h3>
                                 <p>Rate the price, quality, and taste.</p>
@@ -96,7 +95,7 @@ else
                         <PaperCard>
                             <div class="archive">
                                 <span class="archive-icon">
-                                    <Icon Name="@(review.Kind == ReviewKind.Cafe ? "bag" : "cups")" StrokeWidth="1" />
+                                    <img src="@(review.Kind == ReviewKind.Cafe ? "images/cafe-review-logo.png" : "images/drink-review-logo.png")" alt="@review.TypeLabel" />
                                 </span>
                                 <div class="archive-main">
                                     <h3>@review.Title</h3>
@@ -122,6 +121,10 @@ else
         profile is null ? Enumerable.Empty<ReviewSummary>()
         : filter is null ? profile.Reviews
         : profile.Reviews.Where(r => r.Kind == filter);
+
+    // Uses the uploaded cover photo when there is one; otherwise the CSS pattern stays.
+    private string? HeroStyle => string.IsNullOrWhiteSpace(profile?.CoverUrl) ? null
+        : $"background-image: linear-gradient(rgba(60,30,15,.25), rgba(60,30,15,.5)), url('{profile.CoverUrl}'); background-size: cover; background-position: center;";
 
     private int CountOf(ReviewKind kind) => profile?.Reviews.Count(r => r.Kind == kind) ?? 0;
 

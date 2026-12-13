@@ -1,54 +1,87 @@
 ﻿@page "/"
+@inject AuthService Auth
 
-<header class="topbar">
-    <a class="logo" href="">
-        <img src="images/logoblack.png" alt="CafeScape logo" />
-        <span>CafeScape</span>
-    </a>
+<PageTitle>CafeScape - Find your next cafe escape</PageTitle>
 
-    <nav class="nav-pill">
-        <a href="community">COMMUNITY</a>
-        <a href="about">ABOUT</a>
-        <a href="faq">FAQ</a>
-    </nav>
+<div class="home">
+    <header class="home-top">
+        <a class="logo" href="">
+            <img src="images/logoblack.png" alt="" />
+            <span>CafeScape</span>
+        </a>
 
-    <div class="profile-circle"></div>
-</header>
+        <a class="about-tab" href="about"><Icon Name="info" StrokeWidth="2.4" /> About</a>
 
-<section class="hero">
-    <div class="hero-text">
-        <p class="eyebrow">CAFE DISCOVERY · DRINK RECOMMENDATIONS · METRO MANILA & NEARBY</p>
-        <h1>Find your next cafe escape.</h1>
-        <p class="blurb">Scroll for cafe recommendations and rate food items! Rate what you drink, keep track of the cafes you've visited, and see what people near you keep ordering</p>
-        <div class="hero-buttons">
-            <a class="btn-pill" href="register">SIGN UP</a>
-            <a class="btn-pill" href="login">LOG IN</a>
+        <a class="profile-circle" href="@(Auth.IsLoggedIn ? "profile" : "login")"
+           aria-label="@(Auth.IsLoggedIn ? "Your profile" : "Log in")"></a>
+    </header>
+
+    <section class="hero">
+        <div class="hero-text">
+            <p class="eyebrow">
+                <a href="cafes">Cafe Discovery</a> ·
+                <a href="recommendations">Drink Recommendations</a> ·
+                <a href="cafes">Metro Manila &amp; Nearby</a>
+            </p>
+
+            <h1>
+                Find your<br />
+                next cafe<br />
+                escape.<img class="h1-logo" src="images/logofull.png" alt="" />
+            </h1>
+
+            <p class="blurb">
+                Scroll for cafe recommendations and rate food items! Rate what you drink, keep track of the
+                cafes you've visited, and see what people near you keep ordering.
+            </p>
+
+            <div class="hero-buttons">
+                <a class="btn-pill" href="register">Sign Up</a>
+                <a class="btn-pill" href="login">Log In</a>
+            </div>
         </div>
-    </div>
 
-    <div class="hero-visual">
-        <div class="circle"></div>
-        <div class="reward-card">REWARD idk yet</div>
+        <div class="hero-visual">
+            <div class="circle"></div>
+            <img class="drink" src="images/coffeehomepagelogo.png" alt="Iced chocolate drink with whipped cream and five stars" />
 
-    </div>
-</section>
+            @* Sample streak; when the backend tracks streaks, use the user's real day count *@
+            <div class="reward-card">
+                <div class="reward-top">
+                    <span>Reward</span>
+                    <span>Day @streakDay / @streakGoal</span>
+                </div>
+                <p class="reward-big">@streakGoal <span>days</span></p>
+                <p class="reward-text">Earn stamps! Review a cafe for @streakGoal days in a row and earn a verified badge on your profile.</p>
+                <div class="reward-progress" aria-label="@($"Day {streakDay} of {streakGoal}")">
+                    @for (var i = 0; i < streakGoal; i++)
+                    {
+                        <span class="@(i < streakDay ? "done" : "")"></span>
+                    }
+                </div>
+            </div>
+        </div>
+    </section>
 
-<div class="ticker">
-    <div class="ticker-track">
-        @for (var copy = 0; copy < 2; copy++)
-        {
-            <span class="ticker-group" aria-hidden="@(copy == 1 ? "true" : "false")">
-                <span class="ticker-label">Cafe locations:</span>
-                @foreach (var city in cities)
-                {
-                    <span>@city</span>
-                    <span>•</span>
-                }
-            </span>
-        }
+    <div class="ticker">
+        <div class="ticker-track">
+            @for (var copy = 0; copy < 2; copy++)
+            {
+                <span class="ticker-group" aria-hidden="@(copy == 1 ? "true" : "false")">
+                    <span class="ticker-label">Cafe locations:</span>
+                    @foreach (var city in cities)
+                    {
+                        <span>@city</span>
+                        <span>•</span>
+                    }
+                </span>
+            }
+        </div>
     </div>
 </div>
 
 @code {
     private readonly string[] cities = { "Quezon City", "Manila", "Makati", "Taguig", "Muntinlupa", "Valenzuela" };
+    private const int streakGoal = 10;
+    private int streakDay = 1;
 }

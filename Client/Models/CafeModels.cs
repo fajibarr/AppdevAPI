@@ -67,6 +67,8 @@ public class UserProfile
     public string Username { get; set; } = "";
     public string Bio { get; set; } = "";
     public string? AvatarUrl { get; set; }
+    public string? CoverUrl { get; set; }
+    public string Email { get; set; } = "";
     public int StreakDays { get; set; }
     public List<ReviewSummary> Reviews { get; set; } = new();
 }
@@ -112,4 +114,39 @@ public class DrinkReviewForm
     public string Comment { get; set; } = "";
 
     public List<string> PhotoNames { get; set; } = new();
+}
+
+// ---------- Edit Profile forms ----------
+
+public class EditProfileForm
+{
+    [Required(ErrorMessage = "Enter a username.")]
+    [RegularExpression(@"^[A-Za-z0-9._]{3,20}$",
+        ErrorMessage = "3 to 20 characters: letters, numbers, dots and underscores.")]
+    public string Username { get; set; } = "";
+
+    [StringLength(160, ErrorMessage = "Keep your bio under 160 characters.")]
+    public string Bio { get; set; } = "";
+}
+
+public class ChangeEmailForm
+{
+    [Required(ErrorMessage = "Enter an email address.")]
+    [EmailAddress(ErrorMessage = "Enter a valid email address.")]
+    public string Email { get; set; } = "";
+}
+
+public class ChangePasswordForm
+{
+    [Required(ErrorMessage = "Enter your current password.")]
+    public string CurrentPassword { get; set; } = "";
+
+    [Required(ErrorMessage = "Enter a new password.")]
+    [RegularExpression(@"^(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$",
+        ErrorMessage = "At least 8 characters, including a number and a symbol.")]
+    public string NewPassword { get; set; } = "";
+
+    [Required(ErrorMessage = "Re-enter your new password.")]
+    [Compare(nameof(NewPassword), ErrorMessage = "Passwords do not match.")]
+    public string ConfirmPassword { get; set; } = "";
 }

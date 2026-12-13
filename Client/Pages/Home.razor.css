@@ -1,132 +1,227 @@
-/*Top bar*/
-.topbar {
+﻿/* Light pink wood: the shared grain image on the page's pink color */
+.home {
+    position: relative;
+    min-height: 100vh;
+    padding-bottom: 4rem; /* room for the fixed ticker */
+    overflow-x: hidden;
+    background-color: var(--bg);
+    background-image: url(../images/wood-pattern-bg.png);
+    background-repeat: repeat;
+    font-family: 'Poppins', sans-serif;
+    color: var(--black);
+}
+
+/* ---------- Top bar ---------- */
+.home-top {
     position: relative;
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    padding: 1.5rem 2rem;
+    justify-content: space-between;
+    padding: 1.6rem 2rem;
 }
 
 .logo {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
-    font-size: 1.6rem;
-    font-weight: 800;
-    color: #000;
-    text-decoration: none;
-}
-
-    .logo img {
-        height: 2.2rem;
-    }
-
-.nav-pill {
-    position: absolute;
-    top: 0;
-    left: 80%;
-    transform: translateX(-50%);
-    display: flex;
-    gap: 3rem;
-    padding: 1rem 2.5rem;
-    background: var(--orange);
-    border-radius: 0 0 16px 16px;
-}
-
-    .nav-pill a {
-        color: #1a1a1a;
-        font-weight: 800;
-        letter-spacing: 0.08em;
-        text-decoration: none;
-    }
-
-.profile-circle {
-    width: 2.2rem;
-    height: 2.2rem;
-    border-radius: 50%;
-    background: #c4aaa3;
-}
-
-/* Hero Section*/
-.hero {
-    display: flex;
-    justify-content: center;
-    gap: 10rem;
-    padding: 6rem 3rem 5rem;
-}
-
-.hero-text {
-    max-width: 520px;
-}
-
-.eyebrow {
-    font-size: 0.85rem;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-}
-
-.hero-text h1 {
-    font-size: clamp(2.5rem, 6vw, 5rem);
-    font-weight: 800;
-    text-transform: uppercase;
-    line-height: 1;
-    margin: 1rem 0;
-}
-
-.blurb {
-    font-size: 0.95rem;
-}
-
-.hero-buttons {
-    display: flex;
-    gap: 2rem;
-    margin-top: 2rem;
-}
-
-.btn-pill {
-    background: var(--button);
-    color: var(--brown);
-    border: 2px solid var(--brown);
-    border-radius: 12px;
-    padding: 0.9rem 2rem;
+    gap: .6rem;
+    color: var(--black);
+    font-size: 1.9rem;
     font-weight: 700;
     text-decoration: none;
 }
 
+    .logo img {
+        height: 4.2rem; /* the PNG has transparent padding around the cup */
+        margin: -1rem -.6rem;
+    }
+
+.about-tab {
+    position: absolute;
+    top: 0;
+    left: 74%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .9rem 3rem;
+    border-radius: 0 0 14px 14px;
+    background: var(--orange);
+    color: var(--black);
+    font-size: 1.1rem;
+    font-weight: 800;
+    letter-spacing: .1em;
+    text-decoration: none;
+    text-transform: uppercase;
+}
+
+    .about-tab:hover { color: var(--black); filter: brightness(1.06); }
+
+.profile-circle {
+    width: 3.1rem;
+    height: 3.1rem;
+    border-radius: 50%;
+    background: #c4aaa3;
+}
+
+    .profile-circle:hover { outline: 2px solid var(--brown); }
+
+/* ---------- Hero ---------- */
+.hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 3rem;
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 4rem 3rem 6rem 6rem;
+}
+
+.hero-text { max-width: 36rem; }
+
+.eyebrow {
+    margin: 0 0 2.5rem;
+    font-size: 1.05rem;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+    .eyebrow a {
+        color: var(--black);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+        .eyebrow a:hover { color: var(--orange); }
+
+.hero-text h1 {
+    margin: 0 0 1rem;
+    font-size: clamp(2.8rem, 6vw, 5rem);
+    font-weight: 800;
+    line-height: 1;
+    text-transform: uppercase;
+    text-shadow: 0 4px 4px rgba(0, 0, 0, .25);
+}
+
+.h1-logo {
+    width: clamp(4.5rem, 8vw, 7.5rem);
+    height: auto;
+    margin-left: .2rem;
+    vertical-align: middle;
+}
+
+.blurb {
+    margin: 0;
+    font-size: 1.15rem;
+    line-height: 1.35;
+}
+
+.hero-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3rem;
+    margin-top: 4rem;
+}
+
+.btn-pill {
+    display: grid;
+    place-items: center;
+    width: 12rem;
+    height: 4.3rem;
+    border: 2px solid var(--brown);
+    border-radius: 16px;
+    background: var(--button);
+    color: var(--brown);
+    font-size: 1.15rem;
+    font-weight: 700;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: transform .15s ease, filter .15s ease;
+}
+
+    .btn-pill:hover {
+        color: var(--brown);
+        filter: brightness(1.05);
+        transform: translateY(-2px);
+    }
+
+/* ---------- Drink visual ---------- */
 .hero-visual {
     position: relative;
-    width: 400px;
-    height: 400px;
     flex-shrink: 0;
+    width: clamp(18rem, 32vw, 30rem);
+    aspect-ratio: 1;
 }
 
 .circle {
-    width: 100%;
-    height: 100%;
-    background: var(--brown);
+    position: absolute;
+    inset: 0;
     border-radius: 50%;
+    background: #5a3226;
+    filter: url(#paper-rough); /* rough edge, defined in index.html */
+}
+
+.drink {
+    position: absolute;
+    top: 6%;
+    left: -10%;
+    width: 118%;
+    height: auto;
+    pointer-events: none;
 }
 
 .reward-card {
     position: absolute;
-    left: -60px;
-    bottom: -20px;
-    width: 220px;
-    padding: 1rem;
-    background: var(--cream);
+    left: -16%;
+    top: 79%;
+    width: 62%;
+    padding: 1rem 1.1rem;
     border-radius: 12px;
-    transform: rotate(+5deg);
-    box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.3);
+    background: var(--cream);
+    box-shadow: 6px 8px 0 rgba(0, 0, 0, .25);
+    transform: rotate(4deg);
 }
 
-.caption {
-    position: absolute;
-    right: -20px;
-    bottom: -30px;
-    font-style: italic;
+.reward-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: .8rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
 }
 
-/* Ticker (scrolling city names) */
+.reward-big {
+    margin: .3rem 0 .2rem;
+    font-size: 2.8rem;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+    .reward-big span {
+        font-size: 1.9rem;
+        text-transform: uppercase;
+    }
+
+.reward-text {
+    margin: 0 0 .8rem;
+    font-size: .82rem;
+    line-height: 1.45;
+}
+
+.reward-progress {
+    display: flex;
+    gap: .3rem;
+}
+
+    .reward-progress span {
+        flex: 1;
+        height: 5px;
+        border-radius: 3px;
+        background: #d9d2c6;
+    }
+
+        .reward-progress span.done { background: var(--black); }
+
+/* ---------- Ticker (scrolling city names) ---------- */
 .ticker {
     position: fixed;
     bottom: 0;
@@ -136,26 +231,27 @@
     overflow: hidden;
     background: #000;
     color: var(--orange);
+    font-size: 1.4rem;
     font-weight: 700;
     white-space: nowrap;
 }
 
 .ticker-track {
     display: inline-flex;
-    padding: .8rem 0;
+    padding: .9rem 0;
     animation: ticker 25s linear infinite;
 }
 
 .ticker-group {
     display: inline-flex;
-    gap: 2rem;
-    padding-right: 2rem;
+    gap: 2.5rem;
+    padding-right: 2.5rem;
     text-transform: uppercase;
 }
 
 .ticker-label {
     font-style: italic;
-    font-weight: 500;
+    font-weight: 400;
 }
 
 @keyframes ticker {
@@ -167,9 +263,26 @@
     .ticker-track { animation: none; }
 }
 
-body {
-    padding-bottom: 3.5rem;
+/* ---------- Smaller screens ---------- */
+@media (max-width: 960px) {
+    .hero {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 3rem 1.5rem 8rem;
+    }
+
+    .hero-visual {
+        align-self: center;
+        width: min(80vw, 24rem);
+        margin-bottom: 4rem;
+    }
+
+    .about-tab { left: 60%; padding: .7rem 1.5rem; font-size: .9rem; }
 }
 
-
-
+@media (max-width: 560px) {
+    .logo span { display: none; }
+    .hero-buttons { gap: 1rem; }
+    .btn-pill { width: 9rem; height: 3.5rem; }
+    .ticker { font-size: 1rem; }
+}
