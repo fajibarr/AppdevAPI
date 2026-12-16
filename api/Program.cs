@@ -1,7 +1,6 @@
 using api.Data;
 using api.Interfaces;
 using api.Models;
-using api.Repositories;
 using api.Repository;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
@@ -20,8 +19,8 @@ builder.Services.AddCors(options =>
     options.AddPolicy("AllowBlazorClient", policy =>
     {
         policy.WithOrigins(
-                "https://localhost:7079", // Replace with Client's HTTPS port from launchSettings.json
-                "http://localhost:5172"   // Replace with Client's HTTP port from launchSettings.json
+                "https://localhost:7079", 
+                "http://localhost:5172"   
               )
               .AllowAnyHeader()
               .AllowAnyMethod()
@@ -31,6 +30,7 @@ builder.Services.AddCors(options =>
 
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<ICoffeeShopRepository, CoffeeShopRepository>();
+builder.Services.AddScoped<IFoodItemRepository, FoodItemRepository>();
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 
 builder.Services.
@@ -50,13 +50,21 @@ builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDBContext>();
+    db.Database.Migrate();
+    await db.SeedTagsAsync();
+    if (app.Environment.IsDevelopment()) await db.SeedSampleCafesAsync();
+}
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
     app.MapScalarApiReference(); 
 }
 app.UseHttpsRedirection();
-app.UseStaticFiles();   // serves wwwroot/uploads/*
+app.UseStaticFiles();   
 app.UseCors("AllowBlazorClient");
 app.UseAuthentication();   
 app.UseAuthorization();

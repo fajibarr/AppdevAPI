@@ -25,5 +25,6 @@ namespace api.Data
         public DbSet<ShopVibe> ShopVibes  { get; set; }
         public DbSet<Taste> Tastes { get; set; }
         public DbSet<Vibe> Vibes { get; set; }
+        public DbSet<CafePhoto> CafePhotos { get; set; }
     }
 }

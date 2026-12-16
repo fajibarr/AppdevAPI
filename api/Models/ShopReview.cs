@@ -25,7 +25,7 @@ namespace api.Models
 
         public List<ShopVibe> ShopVibes { get; set; } = new(); // Link to Shop to Vibe Join Table
 
-        public int? UserId { get; set; } = null!; // FK of User
+        public Guid? UserId { get; set; } // FK of User
 
         public User? User { get; set; } // Navigation prop to User
 

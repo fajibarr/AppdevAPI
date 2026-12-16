@@ -41,7 +41,7 @@ public class DrinkItem
     public string Name { get; set; } = "";
     public string CafeName { get; set; } = "";
     public string CafeAddress { get; set; } = "";
-    public string PriceRange { get; set; } = "";
+    public string Price { get; set; } = "";
     public double Rating { get; set; }
     public int ReviewCount { get; set; }
     public string? ImageUrl { get; set; }

@@ -32,6 +32,29 @@ namespace api.Migrations
                     b.ToTable("Amenities");
                 });
 
+            modelBuilder.Entity("api.Models.CafePhoto", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("CoffeeShopId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Url")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CoffeeShopId");
+
+                    b.ToTable("CafePhotos");
+                });
+
             modelBuilder.Entity("api.Models.Category", b =>
                 {
                     b.Property<int>("Id")
@@ -129,10 +152,7 @@ namespace api.Migrations
                         .HasMaxLength(10)
                         .HasColumnType("TEXT");
 
-                    b.Property<int?>("UserId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<Guid?>("UserId1")
+                    b.Property<Guid?>("UserId")
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
@@ -141,7 +161,7 @@ namespace api.Migrations
 
                     b.HasIndex("FoodItemId");
 
-                    b.HasIndex("UserId1");
+                    b.HasIndex("UserId");
 
                     b.ToTable("DrinkReviews");
                 });
@@ -178,6 +198,9 @@ namespace api.Migrations
 
                     b.Property<int?>("CoffeeShopId")
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("ImageUrl")
+                        .HasColumnType("TEXT");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -243,17 +266,14 @@ namespace api.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("TEXT");
 
-                    b.Property<int?>("UserId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<Guid?>("UserId1")
+                    b.Property<Guid?>("UserId")
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 
                     b.HasIndex("CoffeeShopId");
 
-                    b.HasIndex("UserId1");
+                    b.HasIndex("UserId");
 
                     b.ToTable("ShopReviews");
                 });
@@ -355,6 +375,17 @@ namespace api.Migrations
                     b.ToTable("Vibes");
                 });
 
+            modelBuilder.Entity("api.Models.CafePhoto", b =>
+                {
+                    b.HasOne("api.Models.CoffeeShop", "CoffeeShop")
+                        .WithMany()
+                        .HasForeignKey("CoffeeShopId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CoffeeShop");
+                });
+
             modelBuilder.Entity("api.Models.DrinkReview", b =>
                 {
                     b.HasOne("api.Models.CoffeeShop", "CofeeShop")
@@ -367,7 +398,7 @@ namespace api.Migrations
 
                     b.HasOne("api.Models.User", "User")
                         .WithMany()
-                        .HasForeignKey("UserId1");
+                        .HasForeignKey("UserId");
 
                     b.Navigation("CofeeShop");
 
@@ -437,7 +468,7 @@ namespace api.Migrations
 
                     b.HasOne("api.Models.User", "User")
                         .WithMany()
-                        .HasForeignKey("UserId1");
+                        .HasForeignKey("UserId");
 
                     b.Navigation("CofeeShop");
 

@@ -32,7 +32,7 @@ namespace api.Models
 
         public FoodItem? FoodItem { get; set; } // Navigation prop to Food Item
 
-        public int? UserId { get; set; } = null!; // FK of User
+        public Guid? UserId { get; set; } // FK of User
 
         public User? User { get; set; } // Navigation prop to User
 

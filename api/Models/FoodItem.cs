@@ -12,6 +12,7 @@ namespace api.Models
         public string Name { get; set; } = string.Empty;
         public decimal Price { get; set; }
         public decimal OverallRating { get; set; }
+        public string? ImageUrl { get; set; } 
         public List<DrinkReview> UserReviews { get; set; } = new List<DrinkReview>(); // Collection for User Reviews
         public int? CategoryId { get; set; } // FK for Category 
         public Category? Category { get; set; } // Navigation for Category
