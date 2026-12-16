@@ -1,0 +1,55 @@
+﻿@* "Add Photos" button for the review forms.
+   For now it only keeps the file names; uploading needs photo storage on the backend. *@
+
+<div class="picker">
+    <label class="cs-btn cs-btn--tan">
+        <Icon Name="photo" /> Add Photos
+        <InputFile OnChange="OnFilesChosen" multiple accept="image/*" class="visually-hidden" />
+    </label>
+
+    @if (FileNames.Count > 0)
+    {
+        <ul class="picker-files">
+            @foreach (var name in FileNames)
+            {
+                <li>@name</li>
+            }
+        </ul>
+        <button type="button" class="picker-clear" @onclick="Clear">Remove photos</button>
+    }
+
+    @if (error is not null)
+    {
+        <p class="picker-error">@error</p>
+    }
+</div>
+
+@code {
+    [Parameter] public List<string> FileNames { get; set; } = new();
+    [Parameter] public int MaxFiles { get; set; } = 5;
+
+    private string? error;
+
+    private void OnFilesChosen(InputFileChangeEventArgs e)
+    {
+        error = null;
+        FileNames.Clear();
+
+        if (e.FileCount > MaxFiles)
+        {
+            error = $"You can add up to {MaxFiles} photos.";
+            return;
+        }
+
+        foreach (var file in e.GetMultipleFiles(MaxFiles))
+        {
+            FileNames.Add(file.Name);
+        }
+    }
+
+    private void Clear()
+    {
+        FileNames.Clear();
+        error = null;
+    }
+}

@@ -1,6 +1,10 @@
 using api.Data;
 using api.Interfaces;
+using api.Models;
+using api.Repositories;
 using api.Repository;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 var builder = WebApplication.CreateBuilder(args);
@@ -20,12 +24,29 @@ builder.Services.AddCors(options =>
                 "http://localhost:5172"   // Replace with Client's HTTP port from launchSettings.json
               )
               .AllowAnyHeader()
-              .AllowAnyMethod();
+              .AllowAnyMethod()
+              .AllowCredentials();
     });
 });
 
 builder.Services.AddScoped<IUserRepository, UserRepository>();
-builder.Services.AddScoped<IUserReviewRepository, UserReviewRepository>();
+builder.Services.AddScoped<ICoffeeShopRepository, CoffeeShopRepository>();
+builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
+
+builder.Services.
+    AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(o =>
+    {
+        o.Cookie.Name = "cafescape.auth";
+        o.Cookie.HttpOnly = true;
+        o.Cookie.SecurePolicy = CookieSecurePolicy.Always;   
+        o.Cookie.SameSite = SameSiteMode.None;                
+        o.ExpireTimeSpan = TimeSpan.FromDays(14);
+        o.SlidingExpiration = true;
+        o.Events.OnRedirectToLogin = ctx => { ctx.Response.StatusCode = 401; return Task.CompletedTask; };
+        o.Events.OnRedirectToAccessDenied = ctx => { ctx.Response.StatusCode = 403; return Task.CompletedTask; };
+    });
+builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
@@ -34,8 +55,10 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
     app.MapScalarApiReference(); 
 }
-
 app.UseHttpsRedirection();
+app.UseStaticFiles();   // serves wwwroot/uploads/*
 app.UseCors("AllowBlazorClient");
+app.UseAuthentication();   
+app.UseAuthorization();
 app.MapControllers();
 app.Run();

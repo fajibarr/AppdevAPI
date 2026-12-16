@@ -1,0 +1,71 @@
+﻿@page "/recommendations"
+@layout AppLayout
+@inject CafeService Cafes
+
+<PageTitle>Drink Recommendations - CafeScape</PageTitle>
+
+<div class="recs-page">
+    <div class="recs">
+        <div class="cs-container">
+            <header class="recs-head">
+                <h1>Recommendations</h1>
+                <p>Based on your budget and location</p>
+            </header>
+
+            @if (drinks is null)
+            {
+                <p>Loading recommendations...</p>
+            }
+            else if (drinks.Count == 0)
+            {
+                <p>No recommendations yet. Review a few drinks first!</p>
+            }
+            else
+            {
+                <div class="recs-grid">
+                    @foreach (var drink in drinks)
+                    {
+                        <a class="rec-card" href="@($"cafes/{drink.CafeId}")">
+                            <div class="rec-photo"><Photo Src="@drink.ImageUrl" Alt="@drink.Name" /></div>
+                            <div class="rec-info">
+                                <h2>@drink.Name</h2>
+                                <p class="rec-place"><Icon Name="pin" /> <span>@drink.CafeName, @drink.CafeAddress</span></p>
+                                <p class="rec-price">@drink.PriceRange</p>
+                                <div class="rec-rating">
+                                    <StarRating Value="drink.Rating" Size=".9rem" />
+                                    <span>(@drink.ReviewCount reviews)</span>
+                                </div>
+                            </div>
+                        </a>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="ticker">
+        <div class="ticker-track">
+            @for (var copy = 0; copy < 2; copy++)
+            {
+                <span class="ticker-group" aria-hidden="@(copy == 1 ? "true" : "false")">
+                    <span class="ticker-label">Cafe locations:</span>
+                    @foreach (var city in cities)
+                    {
+                        <span>@city</span>
+                        <span>•</span>
+                    }
+                </span>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<DrinkItem>? drinks;
+    private readonly string[] cities = { "Quezon City", "Manila", "Makati", "Taguig", "Muntinlupa", "Valenzuela" };
+
+    protected override async Task OnInitializedAsync()
+    {
+        drinks = await Cafes.GetRecommendationsAsync();
+    }
+}

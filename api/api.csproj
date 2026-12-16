@@ -21,4 +21,10 @@
     <PackageReference Include="Scalar.AspNetCore" Version="2.17.12" />
   </ItemGroup>
 
+  <ItemGroup>
+  <Content Remove="wwwroot\uploads\**" />
+  <None Remove="wwwroot\uploads\**" />
+  <Watch Remove="wwwroot\uploads\**" />
+  </ItemGroup>
+
 </Project>

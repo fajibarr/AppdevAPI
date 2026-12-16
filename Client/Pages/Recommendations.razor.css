@@ -1,0 +1,146 @@
+﻿.recs-page {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: var(--page-brown);
+    color: #fff;
+}
+
+.recs {
+    flex: 1;
+    padding: 2rem 1.5rem 3rem;
+}
+
+.recs-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .75rem;
+    margin-bottom: 1.75rem;
+}
+
+    .recs-head h1 {
+        margin: 0;
+        font-size: clamp(1.6rem, 4vw, 2.2rem);
+        font-weight: 800;
+        text-transform: uppercase;
+    }
+
+    .recs-head p {
+        flex: 1;
+        min-width: 12rem;
+        margin: 0;
+        padding-bottom: .2rem;
+        border-bottom: 1px solid rgba(255, 255, 255, .7);
+        font-size: .85rem;
+    }
+
+.recs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+    gap: 1.5rem;
+}
+
+.rec-card {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1rem;
+    border-radius: 10px;
+    background: var(--card-brown);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, .3);
+    color: #fff;
+    text-decoration: none;
+}
+
+    .rec-card:hover {
+        color: #fff;
+        filter: brightness(1.12);
+    }
+
+.rec-photo {
+    flex-shrink: 0;
+    width: 8rem;
+    height: 8rem;
+    overflow: hidden;
+    border-radius: 24px;
+    box-shadow: 4px 6px 10px rgba(0, 0, 0, .35);
+    --photo-bg: var(--tile-green);
+}
+
+.rec-info {
+    flex: 1;
+    min-width: 0;
+}
+
+    .rec-info h2 {
+        margin: 0 0 .5rem;
+        font-size: 1rem;
+        font-weight: 700;
+    }
+
+.rec-place {
+    display: flex;
+    gap: .4rem;
+    margin: 0 0 .5rem;
+    font-size: .68rem;
+    opacity: .9;
+}
+
+.rec-price {
+    margin: 0 0 .75rem;
+    font-size: .72rem;
+}
+
+.rec-rating {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: .4rem;
+    font-size: .65rem;
+}
+
+    .rec-rating span {
+        text-decoration: underline;
+        text-transform: uppercase;
+    }
+
+.ticker {
+    overflow: hidden;
+    background: #000;
+    color: var(--orange);
+    font-size: .85rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.ticker-track {
+    display: inline-flex;
+    padding: .7rem 0;
+    animation: ticker 25s linear infinite;
+}
+
+.ticker-group {
+    display: inline-flex;
+    gap: 2rem;
+    padding-right: 2rem;
+    text-transform: uppercase;
+}
+
+.ticker-label {
+    font-style: italic;
+    font-weight: 500;
+}
+
+@keyframes ticker {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ticker-track { animation: none; }
+}
+
+@media (max-width: 480px) {
+    .rec-photo { width: 5.5rem; height: 5.5rem; border-radius: 16px; }
+}

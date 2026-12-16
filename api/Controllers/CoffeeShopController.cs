@@ -5,24 +5,28 @@ using System.Collections.Generic;
 using Microsoft.AspNetCore.Mvc;
 using api.Data;
 using Microsoft.EntityFrameworkCore;
+using api.Interfaces;
+using api.Mapper;
 
 namespace api.Controllers
 {
-    [Route("api/coffeeshop")]
     [ApiController]
+    [Route("api/[controller]")]
     public class CoffeeShopController : ControllerBase
     {
-        private readonly ApplicationDBContext _context;
-        public CoffeeShopController(ApplicationDBContext context)
+        private readonly ICoffeeShopRepository _cafeRepo;
+
+        public CoffeeShopController(ICoffeeShopRepository cafeRepo)
         {
-            _context = context;
+            _cafeRepo = cafeRepo;
         }
 
         [HttpGet]
         public async Task<IActionResult> GetAll()
         {
-            var coffeeShops = await _context.CoffeeShops.ToListAsync();
-            return Ok(coffeeShops);
+            var cafes = await _cafeRepo.GetAllAsync();
+            var dtos = cafes.Select(c => c.ToCafeSummaryDto()).ToList();
+            return Ok(dtos);
         }
     }
 }

@@ -1,0 +1,25 @@
+﻿@* Small rounded label.
+   Plain label (e.g. amenities on the cafe page):  <TagPill Text="Free WiFi" />
+   Clickable toggle (review forms):                <TagPill Text="Cozy" Selectable="true" @bind-Selected="cozy" /> *@
+
+@if (Selectable)
+{
+    <button type="button" class="tag @(Selected ? "tag--on" : "")" aria-pressed="@(Selected ? "true" : "false")" @onclick="Toggle">@Text</button>
+}
+else
+{
+    <span class="tag">@Text</span>
+}
+
+@code {
+    [Parameter] public string Text { get; set; } = "";
+    [Parameter] public bool Selectable { get; set; }
+    [Parameter] public bool Selected { get; set; }
+    [Parameter] public EventCallback<bool> SelectedChanged { get; set; }
+
+    private async Task Toggle()
+    {
+        Selected = !Selected;
+        await SelectedChanged.InvokeAsync(Selected);
+    }
+}

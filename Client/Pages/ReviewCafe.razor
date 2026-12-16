@@ -1,0 +1,140 @@
+﻿@page "/review/cafe"
+@layout AppLayout
+@inject CafeService Cafes
+@inject NavigationManager Nav
+
+<PageTitle>Review a Cafe - CafeScape</PageTitle>
+
+<div class="cs-page cs-page--wood-dark rf-page">
+    <h1 class="cs-page-title">Review a Cafe</h1>
+
+    <div class="rf-card">
+        <EditForm EditContext="editContext" OnValidSubmit="Submit">
+            <DataAnnotationsValidator />
+
+            <div class="rf-top">
+                <div class="rf-field">
+                    <label class="rf-label" for="cafe">Cafe and Branch:</label>
+                    <div class="rf-search">
+                        <Icon Name="search" />
+                        <input id="cafe" class="cs-input-dark" list="cafe-options" autocomplete="off"
+                               placeholder="Search for a cafe to review..."
+                               @bind="model.CafeName" @bind:event="oninput" @bind:after="CafeChanged" />
+                    </div>
+                    <datalist id="cafe-options">
+                        @foreach (var cafe in cafes)
+                        {
+                            <option value="@cafe.DisplayName"></option>
+                        }
+                    </datalist>
+                    <ValidationMessage For="() => model.CafeName" />
+                </div>
+
+                <div class="rf-field">
+                    <span class="rf-label">Overall Rating:</span>
+                    <StarRating Value="model.Rating" ValueChanged="SetRating" ReadOnly="false" Size="2rem" />
+                    <ValidationMessage For="() => model.Rating" />
+                </div>
+            </div>
+
+            <hr class="rf-divider" />
+
+            <h2 class="rf-section">What was the cafe like?</h2>
+            <p class="rf-hint">Select all that applied during your stay.</p>
+
+            <div class="rf-tag-row">
+                <span>Vibe:</span>
+                <div class="rf-tags">
+                    @foreach (var tag in CafeService.VibeTags)
+                    {
+                        <TagPill Text="@tag" Selectable="true" Selected="@(model.Vibes.Contains(tag))"
+                                 SelectedChanged="@(isOn => Toggle(model.Vibes, tag, isOn))" />
+                    }
+                </div>
+            </div>
+
+            <div class="rf-tag-row">
+                <span>Amenities:</span>
+                <div class="rf-tags">
+                    @foreach (var tag in CafeService.AmenityTags)
+                    {
+                        <TagPill Text="@tag" Selectable="true" Selected="@(model.Amenities.Contains(tag))"
+                                 SelectedChanged="@(isOn => Toggle(model.Amenities, tag, isOn))" />
+                    }
+                </div>
+            </div>
+
+            <label class="rf-section" for="comment">Your Comment / Review</label>
+            <InputTextArea id="comment" class="rf-comment" rows="4"
+                           placeholder="Write down your thoughts about the cafe. Share some experiences if you could..."
+                           @bind-Value="model.Comment" />
+            <ValidationMessage For="() => model.Comment" />
+
+            <div class="rf-inline">
+                <span class="rf-section">Upload Photos (optional)</span>
+                <PhotoPicker FileNames="model.PhotoNames" />
+            </div>
+
+            @if (error is not null)
+            {
+                <p class="rf-error">@error</p>
+            }
+
+            <div class="rf-actions">
+                <a class="cs-btn cs-btn--light" href="profile">Cancel</a>
+                <button type="submit" class="cs-btn cs-btn--dark" disabled="@busy">
+                    @(busy ? "Posting..." : "Post Cafe Review")
+                </button>
+            </div>
+        </EditForm>
+    </div>
+</div>
+
+@code {
+    [SupplyParameterFromQuery] public int? CafeId { get; set; }
+
+    private readonly CafeReviewForm model = new();
+    private List<CafeSummary> cafes = new();
+    private bool busy;
+    private string? error;
+
+    // Lets the validation messages update as soon as a field is fixed
+    // (needed for the stars, Hot/Iced and the cafe box, which are not Blazor Input components).
+    private EditContext editContext = null!;
+
+    protected override void OnInitialized() => editContext = new EditContext(model);
+
+    private void Changed(string field) => editContext.NotifyFieldChanged(new FieldIdentifier(model, field));
+
+    protected override async Task OnInitializedAsync()
+    {
+        cafes = await Cafes.GetCafesAsync();
+
+        // Coming from a cafe page ("Write a review"): fill in that cafe.
+        var start = cafes.FirstOrDefault(c => c.Id == CafeId);
+        if (start is not null) model.CafeName = start.DisplayName;
+    }
+
+    private void CafeChanged() => Changed(nameof(model.CafeName));
+
+    private void SetRating(double stars)
+    {
+        model.Rating = (int)stars;
+        Changed(nameof(model.Rating));
+    }
+
+    private static void Toggle(List<string> list, string tag, bool isOn)
+    {
+        if (isOn && !list.Contains(tag)) list.Add(tag);
+        if (!isOn) list.Remove(tag);
+    }
+
+    private async Task Submit()
+    {
+        busy = true;
+        error = await Cafes.SubmitCafeReviewAsync(model);
+        busy = false;
+
+        if (error is null) Nav.NavigateTo("profile");
+    }
+}

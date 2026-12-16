@@ -1,0 +1,59 @@
+﻿@page "/about"
+@layout AppLayout
+
+<PageTitle>About - CafeScape</PageTitle>
+
+<div class="cs-page cs-page--mauve about-page">
+    <div class="cs-container">
+        <h1 class="about-title"><Icon Name="info" /> About</h1>
+
+        <div class="about-intro">
+            <PaperCard Color="#FFF0EE">
+                <div class="about-brand">
+                    <img src="images/logoblack.png" alt="" />
+                    <span>CafeScape</span>
+                </div>
+                <p class="about-blurb">
+                    CafeScape is an application designed to help coffee lovers find their next favorite caffeine drink
+                    while also discovering the perfect cozy coffee spot! Since 2026, this platform has been serving you
+                    with personalized drink recommendations, honest reviews from fellow coffee enthusiasts, and a map
+                    of local cafes with well-loved favorites.
+                </p>
+            </PaperCard>
+        </div>
+
+        <div class="about-grid">
+            <PaperCard Color="#FFF0EE">
+                <h2>Developers</h2>
+                <ul class="dev-list">
+                    @foreach (var dev in developers)
+                    {
+                        <li>@dev</li>
+                    }
+                </ul>
+            </PaperCard>
+
+            <PaperCard Color="#FFF0EE">
+                <h2>About The Developers</h2>
+                <p class="about-devs">
+                    CafeScape was developed by a team of third-year Computer Science students who share a passion for
+                    caffeine drinks and are always on the hunt for the perfect cafe. Their coffee interest inspired them
+                    to turn their vision into a coffee finder platform.
+                </p>
+            </PaperCard>
+        </div>
+
+        <img class="about-footer-logo" src="images/logofull.png" alt="CafeScape" />
+    </div>
+</div>
+
+@code {
+    private readonly string[] developers =
+    {
+        "Keil Mikayah De Real",
+        "Mico Von Adriel Dela Rosa",
+        "John Michael Dianco",
+        "James Carl Fajilan",
+        "Jana Sophia Masacupan"
+    };
+}

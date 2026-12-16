@@ -1,0 +1,174 @@
+﻿/* =====================================================================
+   Review forms (Review a Cafe / Rate a Drink).
+   Global on purpose: the forms use Blazor input components and
+   validation messages, which page-scoped CSS cannot reach.
+   ===================================================================== */
+.rf-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.rf-card {
+    width: 100%;
+    max-width: 46rem;
+    padding: 1.75rem 2rem;
+    border-radius: 6px;
+    background: var(--cream);
+    color: var(--ink);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, .3);
+}
+
+.rf-top {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2rem;
+}
+
+.rf-field { margin-bottom: .9rem; }
+
+.rf-label {
+    display: block;
+    margin-bottom: .45rem;
+    font-size: .78rem;
+    font-weight: 600;
+}
+
+.rf-search { position: relative; }
+
+    .rf-search .icon {
+        position: absolute;
+        left: .85rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--cream);
+        font-size: .85rem;
+        pointer-events: none;
+    }
+
+    .rf-search .cs-input-dark { padding-left: 2.3rem; }
+
+select.cs-input-dark {
+    appearance: none;
+    padding-right: 2.4rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFF3DF' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right .9rem center;
+    background-size: .9rem;
+    cursor: pointer;
+}
+
+    select.cs-input-dark:disabled { opacity: .6; cursor: not-allowed; }
+
+.rf-divider {
+    margin: .75rem 0 1.25rem;
+    border: 0;
+    border-top: 1px solid #8a7466;
+    opacity: 1;
+}
+
+.rf-section {
+    display: block;
+    margin: 1.4rem 0 .15rem;
+    font-size: .78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.rf-hint {
+    margin: 0 0 .75rem;
+    font-size: .65rem;
+}
+
+.rf-tag-row {
+    display: grid;
+    grid-template-columns: 6rem 1fr;
+    gap: .5rem;
+    align-items: start;
+    margin-bottom: .75rem;
+}
+
+    .rf-tag-row > span {
+        padding-top: .2rem;
+        font-size: .75rem;
+        font-style: italic;
+    }
+
+.rf-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.rf-inline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.25rem;
+    margin-top: 1.4rem;
+}
+
+    .rf-inline .rf-section { margin: 0; }
+
+.rf-segment {
+    display: inline-flex;
+    gap: 3px;
+    padding: 3px;
+    border: 1px solid #8a7466;
+    border-radius: 6px;
+    background: #e9dbd6;
+}
+
+    .rf-segment button {
+        padding: .3rem 1.6rem;
+        border: 1px solid #b9a39a;
+        border-radius: 4px;
+        background: #f3e6e2;
+        color: var(--ink);
+        font: 500 .78rem 'Poppins', sans-serif;
+        cursor: pointer;
+    }
+
+        .rf-segment button.active {
+            border-color: var(--brown);
+            background: var(--brown);
+            color: var(--cream);
+        }
+
+.rf-comment {
+    width: 100%;
+    min-height: 5.5rem;
+    padding: .75rem 1rem;
+    border: 0;
+    border-radius: 6px;
+    background: #fff;
+    box-shadow: inset 0 0 0 1px #e5d8c8;
+    font: italic .8rem 'Poppins', sans-serif;
+    resize: vertical;
+}
+
+.rf-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: .75rem;
+    margin-top: 2.5rem;
+}
+
+.rf-error {
+    margin: .75rem 0 0;
+    color: #a32d2d;
+    font-size: .8rem;
+    text-align: right;
+}
+
+.rf-card .validation-message {
+    margin-top: .3rem;
+    color: #a32d2d;
+    font-size: .72rem;
+}
+
+@media (max-width: 640px) {
+    .rf-card { padding: 1.25rem; }
+    .rf-top { grid-template-columns: 1fr; gap: .5rem; }
+    .rf-tag-row { grid-template-columns: 1fr; }
+}

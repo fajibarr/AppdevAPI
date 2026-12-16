@@ -9,10 +9,12 @@ namespace api.Interfaces
 {
     public interface IUserRepository
     {
-        Task<List<User>> GetAllAsync(); 
-        Task<User?> GetByIdAsync(int id);
-        Task<User> CreateAsync(User userModel);
-        Task<User?> UpdateAsync(int id, UpdateUserRequestDto  userRequestDto);
-        Task<User?> DeleteAsync(int id); 
+        Task<User?> GetByIdAsync(Guid id, CancellationToken ct = default);
+        Task<User?> GetByEmailAsync(string email, CancellationToken ct = default);
+        Task<bool> EmailTakenAsync(string email, Guid? exceptUserId = null, CancellationToken ct = default);
+        Task<bool> UsernameTakenAsync(string username, Guid? exceptUserId = null, CancellationToken ct = default);
+
+        Task AddAsync(User user, CancellationToken ct = default);
+        Task UpdateAsync(User user, CancellationToken ct = default);
     }
 }

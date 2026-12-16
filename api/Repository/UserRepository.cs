@@ -9,59 +9,45 @@ using SQLitePCL;
 using Microsoft.EntityFrameworkCore;
 using api.Dtos.User;
 
-namespace api.Repository
+namespace api.Repository;
+
+public class UserRepository(ApplicationDBContext db) : IUserRepository
 {
-    public class UserRepository : IUserRepository
+    public Task<User?> GetByIdAsync(Guid id, CancellationToken ct = default) =>
+        db.Users.FirstOrDefaultAsync(u => u.Id == id, ct);
+
+    public Task<User?> GetByEmailAsync(string email, CancellationToken ct = default)
     {
-        private readonly ApplicationDBContext _context;
-        public UserRepository(ApplicationDBContext context)
-        {
-            _context = context;
-        }
+        var normalized = UserNormalizer.Email(email);
+        return db.Users.FirstOrDefaultAsync(u => u.Email == normalized, ct);
+    }
 
-        public async Task<User> CreateAsync(User userModel)
-        {
-            await _context.Users.AddAsync(userModel);
-            await _context.SaveChangesAsync(); 
-            return userModel;
-        }
+    public Task<bool> EmailTakenAsync(string email, Guid? exceptUserId = null, CancellationToken ct = default)
+    {
+        var normalized = UserNormalizer.Email(email);
+        return db.Users.AnyAsync(
+            u => u.Email == normalized && (exceptUserId == null || u.Id != exceptUserId), ct);
+    }
 
-        public async Task<User?> DeleteAsync(int id)
-        {
-            var userModel = await _context.Users.FirstOrDefaultAsync(x => x.Id == id);
-            if(userModel == null)
-            {
-                return null;
-            }
-            _context.Users.Remove(userModel);
-            await _context.SaveChangesAsync();
-            return userModel;
-        }
+    public Task<bool> UsernameTakenAsync(string username, Guid? exceptUserId = null, CancellationToken ct = default)
+    {
+        var normalized = UserNormalizer.Username(username);
+        return db.Users.AnyAsync(
+            u => u.NormalizedUsername == normalized && (exceptUserId == null || u.Id != exceptUserId), ct);
+    }
 
-        public async Task<List<User>> GetAllAsync()
-        {
-            return await _context.Users.ToListAsync();
-        }
+    public async Task AddAsync(User user, CancellationToken ct = default)
+    {
+        db.Users.Add(user);
+        await db.SaveChangesAsync(ct);
+    }
 
-        public async Task<User?> GetByIdAsync(int id)
-        {
-            return await _context.Users.FindAsync(id);
-        }
+    public async Task UpdateAsync(User user, CancellationToken ct = default)
+    {
+        // Tracked entities are saved by change tracking (only changed columns are written).
+        if (db.Entry(user).State == EntityState.Detached)
+            db.Users.Update(user);
 
-        public async Task<User?> UpdateAsync(int id, UpdateUserRequestDto userRequestDto)
-        {
-            var existingUser = await _context.Users.FirstOrDefaultAsync(x => x.Id == id);
-            if(existingUser == null)
-            {
-                return null;
-            }
-            existingUser.Symbol = userRequestDto.Symbol;
-            existingUser.Email = userRequestDto.Email;
-            existingUser.Username = userRequestDto.Username;
-            existingUser.Address = userRequestDto.Address;
-
-            await _context.SaveChangesAsync();
-            return existingUser;
-        }
+        await db.SaveChangesAsync(ct);
     }
 }

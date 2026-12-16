@@ -1,0 +1,8 @@
+﻿.status {
+    margin: .75rem 0 0;
+    font-size: .78rem;
+    font-weight: 600;
+}
+
+.status--ok { color: #2f6b3a; }
+.status--error { color: #a32d2d; }

@@ -1,0 +1,77 @@
+﻿@page "/style-guide"
+@layout AppLayout
+
+<PageTitle>Style guide - CafeScape</PageTitle>
+
+@* Developer preview of the shared pieces. Delete this page when the real screens are done. *@
+
+<div class="cs-page cs-page--brown">
+    <div class="cs-container">
+        <h1 class="cs-page-title">Style guide</h1>
+        <p class="cs-muted">Preview of the colors and shared components. Delete this page once the real screens are finished.</p>
+
+        <h2 class="cs-heading">Colors</h2>
+        <div class="swatches">
+            @foreach (var s in swatches)
+            {
+                <div class="swatch">
+                    <span style="background:@s.Css"></span>
+                    @s.Name
+                </div>
+            }
+        </div>
+
+        <h2 class="cs-heading">Buttons</h2>
+        <div class="demo-row">
+            <button class="cs-btn cs-btn--tan">Post a Cafe Review</button>
+            <button class="cs-btn cs-btn--dark">Post Cafe Review</button>
+            <button class="cs-btn cs-btn--light">Cancel</button>
+            <button class="cs-btn cs-btn--orange">Filters</button>
+            <button class="cs-btn cs-btn--outline">Write a review</button>
+        </div>
+
+        <h2 class="cs-heading">Star rating</h2>
+        <div class="demo-row">
+            <StarRating Value="4.9" />
+            <StarRating Value="3" ShowValue="true" />
+            <StarRating @bind-Value="rating" ReadOnly="false" Size="1.8rem" ShowValue="true" />
+        </div>
+
+        <h2 class="cs-heading">Paper card and tags</h2>
+        <PaperCard>
+            <p><strong>About</strong></p>
+            <div class="demo-row">
+                <TagPill Text="Free WiFi" />
+                <TagPill Text="Cashless Payment" />
+                <TagPill Text="Quiet" Selectable="true" @bind-Selected="quiet" />
+                <TagPill Text="Cozy" Selectable="true" @bind-Selected="cozy" />
+            </div>
+            <p class="small-note">Selected tags: quiet = @quiet, cozy = @cozy</p>
+        </PaperCard>
+
+        <h2 class="cs-heading">Dark input</h2>
+        <input class="cs-input-dark" placeholder="Search for a cafe to review..." />
+    </div>
+</div>
+
+@code {
+    private double rating = 3;
+    private bool quiet;
+    private bool cozy = true;
+
+    private readonly (string Name, string Css)[] swatches =
+    {
+        ("--bg", "var(--bg)"),
+        ("--page-brown", "var(--page-brown)"),
+        ("--brown", "var(--brown)"),
+        ("--card-brown", "var(--card-brown)"),
+        ("--cream", "var(--cream)"),
+        ("--orange", "var(--orange)"),
+        ("--tan", "var(--tan)"),
+        ("--sand", "var(--sand)"),
+        ("--wood", "var(--wood)"),
+        ("--tile-green", "var(--tile-green)"),
+        ("--mauve", "var(--mauve)"),
+        ("--ink", "var(--ink)")
+    };
+}

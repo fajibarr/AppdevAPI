@@ -1,0 +1,53 @@
+﻿@* Star rating out of Max (default 5).
+   Display only (default):   <StarRating Value="4.9" />
+   Clickable (review forms): <StarRating @bind-Value="rating" ReadOnly="false" />
+   Value is rounded to whole stars for drawing. *@
+
+<span class="stars" style="--star-size:@Size" role="@(ReadOnly ? "img" : "group")" aria-label="@Label">
+    @for (var i = 1; i <= Max; i++)
+    {
+        var n = i;
+        var isOn = n <= Filled;
+
+        if (ReadOnly)
+        {
+            <svg class="star @(isOn ? "star--on" : "star--off")" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="@StarPath" />
+            </svg>
+        }
+        else
+        {
+            <button type="button" class="star-btn" aria-label="Rate @n out of @Max" @onclick="() => Select(n)">
+                <svg class="star @(isOn ? "star--on" : "star--off")" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="@StarPath" />
+                </svg>
+            </button>
+        }
+    }
+
+    @if (ShowValue)
+    {
+        <span class="stars-value">@(Filled)/@(Max)</span>
+    }
+</span>
+
+@code {
+    private const string StarPath = "M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z";
+
+    [Parameter] public double Value { get; set; }
+    [Parameter] public EventCallback<double> ValueChanged { get; set; }
+    [Parameter] public int Max { get; set; } = 5;
+    [Parameter] public bool ReadOnly { get; set; } = true;
+    [Parameter] public bool ShowValue { get; set; }
+    [Parameter] public string Size { get; set; } = "1.1rem";
+
+    private int Filled => Math.Clamp((int)Math.Round(Value, MidpointRounding.AwayFromZero), 0, Max);
+
+    private string Label => $"{Filled} out of {Max} stars";
+
+    private async Task Select(int stars)
+    {
+        Value = stars;
+        await ValueChanged.InvokeAsync(stars);
+    }
+}

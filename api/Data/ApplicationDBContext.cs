@@ -14,29 +14,16 @@ namespace api.Data
             
         }
         public DbSet<FoodItem> FoodItems { get; set; }
-        public DbSet<UserReview> UserReviews { get; set; }
+        public DbSet<DrinkReview> DrinkReviews { get; set; }
+        public DbSet<ShopReview> ShopReviews { get; set; }
         public DbSet<User> Users { get; set; }
         public DbSet<Category> Categories { get; set; }
         public DbSet<CoffeeShop> CoffeeShops { get; set; }
-
-        // DB population with dummy data
-        /*
-        protected override void OnModelCreating(ModelBuilder modelBuilder)
-        {
-            base.OnModelCreating(modelBuilder);
-            modelBuilder.Entity<UserReview>().HasData(
-                new UserReview 
-                { 
-                    Id = 1, 
-                    DateWritten = new DateTime(2026, 5, 26),
-                    FilePath = "",
-                    FoodItemId = 1,
-                    Rating = 5,
-                    Review = "Balikan ko to uli.", 
-                    Title = "Masarap tong kape na to!", 
-                    UserId = 8
-                }
-            ); 
-        } */
+        public DbSet<Amenity> Amenities { get; set; }
+        public DbSet<DrinkTaste> DrinkTastes { get; set; }
+        public DbSet<ShopAmenity> ShopAmenities { get; set; }
+        public DbSet<ShopVibe> ShopVibes  { get; set; }
+        public DbSet<Taste> Tastes { get; set; }
+        public DbSet<Vibe> Vibes { get; set; }
     }
 }

@@ -1,0 +1,73 @@
+﻿.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    height: var(--topbar-h);
+    padding: 0 1.5rem;
+    background: var(--bg);
+    font-family: 'Poppins', sans-serif;
+}
+
+.topbar-brand {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    color: var(--black);
+    font-weight: 600;
+    font-size: 1.15rem;
+    text-decoration: none;
+}
+
+    /* the logo PNG has transparent padding, so it is drawn bigger than the visible icon */
+    .topbar-brand img {
+        height: 2.6rem;
+        width: auto;
+    }
+
+.topbar-nav {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+}
+
+    .topbar-nav ::deep a.topbar-link {
+        padding: .25rem 0;
+        border-bottom: 2px solid transparent;
+        color: var(--black);
+        font-size: .72rem;
+        font-weight: 700;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+        text-decoration: none;
+    }
+
+    .topbar-nav ::deep a.topbar-link:hover { color: var(--orange); }
+
+    .topbar-nav ::deep a.topbar-link.active { border-bottom-color: var(--orange); }
+
+    .topbar-nav ::deep a.topbar-profile {
+        display: grid;
+        place-items: center;
+        width: 2rem;
+        height: 2rem;
+        color: var(--black);
+    }
+
+    .topbar-nav ::deep a.topbar-profile:hover { color: var(--orange); }
+
+    .topbar-nav ::deep a.topbar-profile svg {
+        width: 1.6rem;
+        height: 1.6rem;
+        fill: currentColor;
+    }
+
+@media (max-width: 640px) {
+    .topbar { padding: 0 .75rem; }
+    .topbar-brand span { display: none; }
+    .topbar-nav { gap: 1rem; }
+    .topbar-nav ::deep a.topbar-link { font-size: .62rem; }
+}

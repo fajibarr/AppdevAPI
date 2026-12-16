@@ -1,0 +1,13 @@
+﻿@inherits LayoutComponentBase
+
+@* Layout for the main CafeScape screens: top bar + page content.
+   Use it on a page with:  @layout AppLayout
+   (Home, Login and Register keep using the default MainLayout.) *@
+
+<div class="app-shell">
+    <TopBar />
+
+    <main class="app-main">
+        @Body
+    </main>
+</div>

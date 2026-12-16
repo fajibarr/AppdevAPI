@@ -1,88 +1,246 @@
-using System;
-using System.Linq;
-using System.Threading.Tasks;
-using System.Collections.Generic;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using api.Data;
 using Microsoft.EntityFrameworkCore;
+using Server.Dtos;
 using api.Mapper;
-using api.Dtos.User;
+using api.Models;
+using api.Repository;
 using api.Interfaces;
+using api.Dtos.User;
 
-namespace api.Controllers
+namespace api.Controllers;
+
+[ApiController]
+[Route("api/users")]
+[Authorize]
+public class UserController(
+    IUserRepository users,
+    IPasswordHasher<User> hasher,
+    IConfiguration config) : ControllerBase
 {
-    [Route("api/user")]
-    [ApiController]
-    public class UserController : ControllerBase
+    private readonly TimeZoneInfo streakZone = ResolveZone(config["App:TimeZone"]);
+
+    [HttpPost("register")]
+    [AllowAnonymous]
+    public async Task<ActionResult<UserDto>> Register(RegisterRequest req, CancellationToken ct)
     {
-        private readonly ApplicationDBContext _context;
-        private readonly IUserRepository _userRepo;
-        public UserController(ApplicationDBContext context, IUserRepository userRepo)
+        var user = req.ToUser();
+
+        if (await users.EmailTakenAsync(user.Email, ct: ct))
+            return Conflict(new ApiError("That email is already registered."));
+        if (await users.UsernameTakenAsync(user.Username, ct: ct))
+            return Conflict(new ApiError("That username is already taken."));
+
+        user.PasswordHash = hasher.HashPassword(user, req.Password);
+
+        try { await users.AddAsync(user, ct); }
+        catch (DbUpdateException)
         {
-            _context = context;
-            _userRepo = userRepo;
+            return Conflict(new ApiError("That email or username is already taken."));
         }
 
-        [HttpGet]
-        public async Task<IActionResult> GetAll()
-        {
-            var users = await _userRepo.GetAllAsync();
-            var userDto = users.Select(u => u.ToUserDto());
-            return Ok(userDto);
-        }
+        return Ok(user.ToDto());
+    }
 
-        [HttpGet("{id}")]
-         public async Task<IActionResult> GetById([FromRoute] int id)
-        {
-            var user = await _userRepo.GetByIdAsync(id);
-            if(user == null)
-            {
-                return NotFound();
-            }
-            return Ok(user.ToUserDto());
-        }
+    [HttpPost("login")]
+    [AllowAnonymous]
+    public async Task<ActionResult<UserDto>> Login(LoginRequest req, CancellationToken ct)
+    {
+        var user = await users.GetByEmailAsync(req.Email, ct);
+        var result = user is null
+            ? PasswordVerificationResult.Failed
+            : hasher.VerifyHashedPassword(user, user.PasswordHash, req.Password);
 
-        [HttpPost]
-        public async Task<IActionResult> Create([FromBody] CreateUserRequestDto userDto)
-        {
-            var userModel = userDto.ToUserFromCreateDTO();
-            await _userRepo.CreateAsync(userModel);
-            return CreatedAtAction(nameof(GetById), new {id =  userModel.Id}, userModel.ToUserDto());
-        }
+        if (user is null || result == PasswordVerificationResult.Failed)
+            return Unauthorized(new ApiError("Invalid email or password."));
 
-        [HttpPut("{id:int}")] 
-        public async Task<IActionResult> Update([FromRoute] int id, [FromBody] UpdateUserRequestDto updateDto)
-        {
-            var userModel = await _userRepo.UpdateAsync(id, updateDto);
-            if(userModel == null)
-        {
-            return NotFound();
-        }
-            return Ok(userModel.ToUserDto());
-        }
+        if (result == PasswordVerificationResult.SuccessRehashNeeded)
+            user.PasswordHash = hasher.HashPassword(user, req.Password);
 
-        [HttpDelete("{id:int}")] 
-        public async Task<IActionResult> Delete([FromRoute] int id)
-        {
-            var userModel = await _userRepo.DeleteAsync(id);
-            if(userModel == null)
-            {
-                return NotFound();
-            }
-            return NoContent();
-        }
+        user.RecordLogin(Today());
+        await users.UpdateAsync(user, ct);
 
-        [HttpPost("login")]
-        public async Task<IActionResult> Login([FromBody] LoginRequestDto loginDto)
+        await SignInAsync(user);
+        return Ok(user.ToDto());
+    }
+
+    [HttpPost("logout")]
+    public async Task<IActionResult> Logout()
+    {
+        await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+        return NoContent();
+    }
+
+    [HttpGet("me")]
+    public async Task<ActionResult<UserProfileDto>> GetMe(CancellationToken ct)
+    {
+        var user = await CurrentUserAsync(ct);
+        return user is null ? await SessionExpiredAsync() : Ok(user.ToProfile(Today()));
+    }
+
+    [HttpPut("me/profile")]
+    public async Task<ActionResult<UserProfileDto>> UpdateProfile(UpdateProfileRequest req, CancellationToken ct)
+    {
+        var user = await CurrentUserAsync(ct);
+        if (user is null) return await SessionExpiredAsync();
+
+        if (await users.UsernameTakenAsync(req.Username, user.Id, ct))
+            return Conflict(new ApiError("That username is already taken."));
+
+        req.ApplyTo(user);
+
+        try { await users.UpdateAsync(user, ct); }
+        catch (DbUpdateException) { return Conflict(new ApiError("That username is already taken.")); }
+
+        await SignInAsync(user); // keep the Name claim in the cookie current
+        return Ok(user.ToProfile(Today()));
+    }
+
+    [HttpPut("me/email")]
+    public async Task<ActionResult<UserProfileDto>> UpdateEmail(ChangeEmailRequest req, CancellationToken ct)
+    {
+        var user = await CurrentUserAsync(ct);
+        if (user is null) return await SessionExpiredAsync();
+
+        var newEmail = UserNormalizer.Email(req.Email);
+        if (newEmail == user.Email)
+            return BadRequest(new ApiError("That is already your email address."));
+        if (await users.EmailTakenAsync(newEmail, user.Id, ct))
+            return Conflict(new ApiError("That email is already registered."));
+
+        user.Email = newEmail;
+        try { await users.UpdateAsync(user, ct); }
+        catch (DbUpdateException) { return Conflict(new ApiError("That email is already registered.")); }
+
+        await SignInAsync(user); // keep the Email claim in the cookie current
+        return Ok(user.ToProfile(Today()));
+    }
+
+    [HttpPut("me/password")]
+    public async Task<IActionResult> ChangePassword(ChangePasswordRequest req, CancellationToken ct)
+    {
+        var user = await CurrentUserAsync(ct);
+        if (user is null) return await SessionExpiredAsync();
+
+        if (hasher.VerifyHashedPassword(user, user.PasswordHash, req.CurrentPassword) == PasswordVerificationResult.Failed)
+            return BadRequest(new ApiError("Current password is incorrect."));
+        if (req.NewPassword == req.CurrentPassword)
+            return BadRequest(new ApiError("Choose a password different from your current one."));
+
+        user.PasswordHash = hasher.HashPassword(user, req.NewPassword);
+        await users.UpdateAsync(user, ct);
+        return NoContent();
+    }
+
+    [HttpPut("me/avatar")]
+    public Task<ActionResult<UserProfileDto>> UpdateAvatar(UpdatePhotoRequest req, CancellationToken ct) =>
+        UpdatePhotoAsync(req, (u, url) => u.AvatarUrl = url, ct);
+
+    [HttpPut("me/cover")]
+    public Task<ActionResult<UserProfileDto>> UpdateCover(UpdatePhotoRequest req, CancellationToken ct) =>
+        UpdatePhotoAsync(req, (u, url) => u.CoverUrl = url, ct);
+
+    private async Task<ActionResult<UserProfileDto>> UpdatePhotoAsync(
+    UpdatePhotoRequest req, Action<User, string?> apply, CancellationToken ct)
+    {
+        var user = await CurrentUserAsync(ct);
+        if (user is null) return await SessionExpiredAsync();
+        var url = string.IsNullOrWhiteSpace(req.Url) ? null : req.Url.Trim();
+        if (url is not null && !IsValidPhotoUrl(url))
+        return BadRequest(new ApiError("Invalid photo URL."));
+
+        apply(user, url);
+        await users.UpdateAsync(user, ct);
+        return Ok(user.ToProfile(Today()));
+    }
+
+    private static bool IsValidPhotoUrl(string url)
+    {
+    if (url.StartsWith("/uploads/", StringComparison.OrdinalIgnoreCase) && !url.Contains(".."))
+        return true;
+    if (Uri.TryCreate(url, UriKind.Absolute, out var uri) &&
+        (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
+        return true;
+        return false;
+    }
+
+    [HttpPost("me/avatar/upload")]
+    [RequestSizeLimit(3 * 1024 * 1024)]
+    public Task<ActionResult<object>> UploadAvatar(IFormFile file, CancellationToken ct) =>
+        SavePhotoAsync(file, "avatars", 2 * 1024 * 1024, ct);
+
+    [HttpPost("me/cover/upload")]
+    [RequestSizeLimit(6 * 1024 * 1024)]
+    public Task<ActionResult<object>> UploadCover(IFormFile file, CancellationToken ct) =>
+        SavePhotoAsync(file, "covers", 5 * 1024 * 1024, ct);
+
+    private async Task<ActionResult<object>> SavePhotoAsync(
+        IFormFile? file, string subFolder, long maxBytes, CancellationToken ct)
+    {
+        if (file is null || file.Length == 0)
+            return BadRequest(new ApiError("No file uploaded."));
+
+        var allowedExts = new[] { ".jpg", ".jpeg", ".png", ".webp" };
+        var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
+        if (!allowedExts.Contains(ext))
+            return BadRequest(new ApiError("Only JPG, PNG, and WebP images are allowed."));
+
+        if (file.Length > maxBytes)
+            return BadRequest(new ApiError($"Image must be {maxBytes / (1024 * 1024)} MB or smaller."));
+
+        var folder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", subFolder);
+        Directory.CreateDirectory(folder);
+
+        var fileName = $"{Guid.NewGuid()}{ext}";
+        var fullPath = Path.Combine(folder, fileName);
+
+        await using var stream = new FileStream(fullPath, FileMode.Create, FileAccess.Write, FileShare.None, 81920, useAsync: true);
+        await file.CopyToAsync(stream, ct);
+
+        return Ok(new { url = $"/uploads/{subFolder}/{fileName}" });
+    }
+
+    private DateOnly Today() =>
+        DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, streakZone));
+
+    private static TimeZoneInfo ResolveZone(string? id)
+    {
+        if (string.IsNullOrWhiteSpace(id)) return TimeZoneInfo.Utc;
+        try { return TimeZoneInfo.FindSystemTimeZoneById(id); }
+        catch (TimeZoneNotFoundException) { return TimeZoneInfo.Utc; }
+    }
+
+    private Guid? CurrentUserId() =>
+        Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : null;
+
+    private async Task<User?> CurrentUserAsync(CancellationToken ct) =>
+        CurrentUserId() is { } id ? await users.GetByIdAsync(id, ct) : null;
+
+    // Cookie is valid but the user row is gone: drop the cookie.
+    private async Task<ActionResult> SessionExpiredAsync()
+    {
+        await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+        return Unauthorized(new ApiError("Your session has expired. Please log in again."));
+    }
+
+    private Task SignInAsync(User user)
+    {
+        var claims = new List<Claim>
         {
-            var users = await _userRepo.GetAllAsync();
-            var user = users.FirstOrDefault(u => 
-            u.Email.Equals(loginDto.Email, StringComparison.OrdinalIgnoreCase));
-            if (user == null || user.Password != loginDto.Password)
-            {
-                return Unauthorized("Invalid email or password.");
-            }
-            return Ok(user.ToUserDto());
-        }
+            new(ClaimTypes.NameIdentifier, user.Id.ToString()),
+            new(ClaimTypes.Name, user.Username),
+            new(ClaimTypes.Email, user.Email)
+        };
+        var principal = new ClaimsPrincipal(
+            new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme));
+
+        return HttpContext.SignInAsync(
+            CookieAuthenticationDefaults.AuthenticationScheme,
+            principal,
+            new AuthenticationProperties { IsPersistent = true });
     }
 }

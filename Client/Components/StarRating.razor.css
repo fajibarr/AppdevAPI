@@ -1,0 +1,33 @@
+﻿.stars {
+    display: inline-flex;
+    align-items: center;
+    gap: .15rem;
+    vertical-align: middle;
+}
+
+.star {
+    width: var(--star-size, 1.1rem);
+    height: var(--star-size, 1.1rem);
+    stroke: #8A4A10;
+    stroke-width: 1;
+    stroke-linejoin: round;
+}
+
+.star--on { fill: var(--star, #DF7F1E); }
+.star--off { fill: transparent; }
+
+.star-btn {
+    padding: 0;
+    border: 0;
+    background: none;
+    line-height: 0;
+    cursor: pointer;
+}
+
+    .star-btn:hover .star--off { fill: rgba(223, 127, 30, .35); }
+
+.stars-value {
+    margin-left: .5rem;
+    font-size: .8rem;
+    font-weight: 600;
+}

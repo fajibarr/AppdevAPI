@@ -17,6 +17,21 @@ namespace api.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.12");
 
+            modelBuilder.Entity("api.Models.Amenity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Amenities");
+                });
+
             modelBuilder.Entity("api.Models.Category", b =>
                 {
                     b.Property<int>("Id")
@@ -42,10 +57,23 @@ namespace api.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Branch")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<decimal>("CeilingPrice")
                         .HasColumnType("TEXT");
 
+                    b.Property<TimeOnly>("ClosingHour")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("DistanceKm")
+                        .HasColumnType("TEXT");
+
                     b.Property<decimal>("FloorPrice")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ImageUrl")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Name")
@@ -58,9 +86,85 @@ namespace api.Migrations
                     b.Property<decimal>("OverallRating")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Quotes")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ReviewCount")
+                        .HasColumnType("INTEGER");
+
                     b.HasKey("Id");
 
                     b.ToTable("CoffeeShops");
+                });
+
+            modelBuilder.Entity("api.Models.DrinkReview", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("CoffeeShopId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("DateWritten")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("FilePath")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("FoodItemId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Rating")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Review")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ServingMethod")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid?>("UserId1")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CoffeeShopId");
+
+                    b.HasIndex("FoodItemId");
+
+                    b.HasIndex("UserId1");
+
+                    b.ToTable("DrinkReviews");
+                });
+
+            modelBuilder.Entity("api.Models.DrinkTaste", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ReviewId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("TasteId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReviewId");
+
+                    b.HasIndex("TasteId");
+
+                    b.ToTable("DrinkTastes");
                 });
 
             modelBuilder.Entity("api.Models.FoodItem", b =>
@@ -94,45 +198,34 @@ namespace api.Migrations
                     b.ToTable("FoodItems");
                 });
 
-            modelBuilder.Entity("api.Models.User", b =>
+            modelBuilder.Entity("api.Models.ShopAmenity", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<string>("Address")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("TEXT");
+                    b.Property<int>("AmenityId")
+                        .HasColumnType("INTEGER");
 
-                    b.Property<string>("Email")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("Password")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("Symbol")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
-
-                    b.Property<string>("Username")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("TEXT");
+                    b.Property<int>("ReviewId")
+                        .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
 
-                    b.ToTable("Users");
+                    b.HasIndex("AmenityId");
+
+                    b.HasIndex("ReviewId");
+
+                    b.ToTable("ShopAmenities");
                 });
 
-            modelBuilder.Entity("api.Models.UserReview", b =>
+            modelBuilder.Entity("api.Models.ShopReview", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("CoffeeShopId")
                         .HasColumnType("INTEGER");
 
                     b.Property<DateTime>("DateWritten")
@@ -142,9 +235,6 @@ namespace api.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<int?>("FoodItemId")
-                        .HasColumnType("INTEGER");
-
                     b.Property<int>("Rating")
                         .HasColumnType("INTEGER");
 
@@ -153,21 +243,156 @@ namespace api.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("Title")
-                        .IsRequired()
-                        .HasMaxLength(100)
+                    b.Property<int?>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid?>("UserId1")
                         .HasColumnType("TEXT");
 
-                    b.Property<int?>("UserId")
+                    b.HasKey("Id");
+
+                    b.HasIndex("CoffeeShopId");
+
+                    b.HasIndex("UserId1");
+
+                    b.ToTable("ShopReviews");
+                });
+
+            modelBuilder.Entity("api.Models.ShopVibe", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ReviewId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("VibeId")
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("FoodItemId");
+                    b.HasIndex("ReviewId");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("VibeId");
 
-                    b.ToTable("UserReviews");
+                    b.ToTable("ShopVibes");
+                });
+
+            modelBuilder.Entity("api.Models.Taste", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Tastes");
+                });
+
+            modelBuilder.Entity("api.Models.User", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("AvatarUrl")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Bio")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CoverUrl")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly?>("LastLoginDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("NormalizedUsername")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("StreakDays")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Username")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("api.Models.Vibe", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Vibes");
+                });
+
+            modelBuilder.Entity("api.Models.DrinkReview", b =>
+                {
+                    b.HasOne("api.Models.CoffeeShop", "CofeeShop")
+                        .WithMany()
+                        .HasForeignKey("CoffeeShopId");
+
+                    b.HasOne("api.Models.FoodItem", "FoodItem")
+                        .WithMany("UserReviews")
+                        .HasForeignKey("FoodItemId");
+
+                    b.HasOne("api.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId1");
+
+                    b.Navigation("CofeeShop");
+
+                    b.Navigation("FoodItem");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("api.Models.DrinkTaste", b =>
+                {
+                    b.HasOne("api.Models.DrinkReview", "Review")
+                        .WithMany("DrinkTastes")
+                        .HasForeignKey("ReviewId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("api.Models.Taste", "Taste")
+                        .WithMany()
+                        .HasForeignKey("TasteId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Review");
+
+                    b.Navigation("Taste");
                 });
 
             modelBuilder.Entity("api.Models.FoodItem", b =>
@@ -185,19 +410,57 @@ namespace api.Migrations
                     b.Navigation("CoffeeShop");
                 });
 
-            modelBuilder.Entity("api.Models.UserReview", b =>
+            modelBuilder.Entity("api.Models.ShopAmenity", b =>
                 {
-                    b.HasOne("api.Models.FoodItem", "FoodItem")
-                        .WithMany("UserReviews")
-                        .HasForeignKey("FoodItemId");
+                    b.HasOne("api.Models.Amenity", "Amenity")
+                        .WithMany()
+                        .HasForeignKey("AmenityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("api.Models.ShopReview", "Review")
+                        .WithMany("ShopAmenities")
+                        .HasForeignKey("ReviewId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Amenity");
+
+                    b.Navigation("Review");
+                });
+
+            modelBuilder.Entity("api.Models.ShopReview", b =>
+                {
+                    b.HasOne("api.Models.CoffeeShop", "CofeeShop")
+                        .WithMany()
+                        .HasForeignKey("CoffeeShopId");
 
                     b.HasOne("api.Models.User", "User")
-                        .WithMany("UserReviews")
-                        .HasForeignKey("UserId");
+                        .WithMany()
+                        .HasForeignKey("UserId1");
 
-                    b.Navigation("FoodItem");
+                    b.Navigation("CofeeShop");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("api.Models.ShopVibe", b =>
+                {
+                    b.HasOne("api.Models.ShopReview", "Review")
+                        .WithMany("ShopVibes")
+                        .HasForeignKey("ReviewId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("api.Models.Vibe", "Vibe")
+                        .WithMany()
+                        .HasForeignKey("VibeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Review");
+
+                    b.Navigation("Vibe");
                 });
 
             modelBuilder.Entity("api.Models.Category", b =>
@@ -210,14 +473,21 @@ namespace api.Migrations
                     b.Navigation("FoodItems");
                 });
 
+            modelBuilder.Entity("api.Models.DrinkReview", b =>
+                {
+                    b.Navigation("DrinkTastes");
+                });
+
             modelBuilder.Entity("api.Models.FoodItem", b =>
                 {
                     b.Navigation("UserReviews");
                 });
 
-            modelBuilder.Entity("api.Models.User", b =>
+            modelBuilder.Entity("api.Models.ShopReview", b =>
                 {
-                    b.Navigation("UserReviews");
+                    b.Navigation("ShopAmenities");
+
+                    b.Navigation("ShopVibes");
                 });
 #pragma warning restore 612, 618
         }

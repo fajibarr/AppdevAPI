@@ -1,0 +1,17 @@
+﻿@* Cream "paper" card with the slightly rough edge from the designs.
+   <PaperCard> ...content... </PaperCard>
+   Optional: CssClass="extra-class", Color="#FFF0EE" for a different paper color. *@
+
+<div class="paper-card @CssClass" style="@PaperStyle">
+    <div class="paper-card__content">
+        @ChildContent
+    </div>
+</div>
+
+@code {
+    [Parameter] public string? CssClass { get; set; }
+    [Parameter] public string? Color { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private string? PaperStyle => Color is null ? null : $"--paper-color:{Color}";
+}

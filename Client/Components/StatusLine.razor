@@ -1,0 +1,11 @@
+﻿@* One-line success or error message under a form. Shows nothing when Text is empty. *@
+
+@if (!string.IsNullOrWhiteSpace(Text))
+{
+    <p class="status @(IsError ? "status--error" : "status--ok")" role="status">@Text</p>
+}
+
+@code {
+    [Parameter] public string? Text { get; set; }
+    [Parameter] public bool IsError { get; set; }
+}
