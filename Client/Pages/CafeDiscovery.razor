@@ -7,7 +7,7 @@
 <div class="discovery">
     @* Hero photo placeholder: export the drinks photo from the design to wwwroot/images and pass it as Src *@
     <section class="discovery-hero">
-        <Photo Alt="Coffee drinks on a table" />
+        <div class="rec-photo"><Photo Src=@ImageUrl Alt="Coffee drinks on a table" /></div>
     </section>
 
     <section class="discovery-search">
@@ -102,6 +102,9 @@
     private bool showFilters;
     private string sort = "near";
     private int maxPrice = 3;
+
+    [Parameter]
+    public string ImageUrl { get; set; } = "images/cafe-discovery-bg.jpg";
 
     private IEnumerable<CafeSummary> Filtered
     {

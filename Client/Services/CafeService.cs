@@ -11,7 +11,6 @@ public class CafeService
     public static readonly string[] AmenityTags = { "Free WiFi", "Power Outlets", "Pet Friendly", "Budget Friendly", "Open Until Midnight", "Cashless Payment" };
     public static readonly string[] TasteTags = { "Sweet", "Creamy", "Nutty", "Bold", "Fruity", "Bitter", "Bland" };
 
-
     private readonly HttpClient _http;
 
     public CafeService(HttpClient http)

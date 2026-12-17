@@ -17,12 +17,7 @@ public static class CafeMapper
 
     private static string Pesos(int level) => new('₱', level);
 
-    public static string PriceRange(decimal low, decimal high)
-    {
-        var a = PriceLevel(Math.Min(low, high));
-        var b = PriceLevel(Math.Max(low, high));
-        return a == b ? Pesos(a) : $"{Pesos(a)}-{Pesos(b)}";
-    }
+    public static string PriceRange(decimal floorprice, decimal ceilingprice) => $"₱{floorprice:N2} - ₱{ceilingprice:N2}"; 
 
     public static CafeSummaryDto ToSummary(this CoffeeShop shop)
     {
