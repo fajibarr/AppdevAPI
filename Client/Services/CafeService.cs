@@ -12,10 +12,6 @@ public class CafeService
     public static readonly string[] TasteTags = { "Sweet", "Creamy", "Nutty", "Bold", "Fruity", "Bitter", "Bland" };
 
 
-    // The signed-in user's profile (sample). Null username = use the one from login.
-    private static string? myUsername;
-    private static string myBio = "Coffee lover from Quezon City.";
-    private static string? myEmail;
     private readonly HttpClient _http;
 
     public CafeService(HttpClient http)
@@ -24,7 +20,7 @@ public class CafeService
     }
 
 
-    private static Task FakeNetwork() => Task.Delay(150);
+    private const string NoServer = "Couldn't reach the server. Please try again.";
 
     public async Task<List<CafeSummary>> GetCafesAsync()
     {
@@ -77,28 +73,31 @@ public class CafeService
         catch (HttpRequestException) { return new(); }
     }
 
+    // The profile is read from the API every time, so it survives a page refresh.
+    // username / email are only a fallback for when the API can't be reached.
     public async Task<UserProfile> GetMyProfileAsync(string? username, string? email = null)
     {
-        await FakeNetwork();
         var profile = new UserProfile
         {
-            Username = myUsername ?? (string.IsNullOrWhiteSpace(username) ? "Username" : username),
-            Bio = myBio,
-            Email = myEmail ?? email ?? "youremail@gmail.com",
-            StreakDays = 1
-        }; 
+            Username = string.IsNullOrWhiteSpace(username) ? "Username" : username,
+            Email = email ?? "",
+            Bio = ""
+        };
 
-        // Photos come from the real API so they survive reloads.
         try
         {
-            var me = await _http.GetFromJsonAsync<MePhotos>("api/users/me");
+            var me = await _http.GetFromJsonAsync<MeProfile>("api/users/me");
             if (me is not null)
             {
+                if (!string.IsNullOrWhiteSpace(me.Username)) profile.Username = me.Username;
+                if (!string.IsNullOrWhiteSpace(me.Email)) profile.Email = me.Email;
+                profile.Bio = me.Bio ?? "";
                 profile.AvatarUrl = me.AvatarUrl;
                 profile.CoverUrl = me.CoverUrl;
+                profile.StreakDays = me.StreakDays;
             }
         }
-        catch (HttpRequestException) { /* not signed in / API down: show no photos */ }
+        catch (HttpRequestException) { /* not signed in / API down: fall back to the values above */ }
 
         // Saved reviews come from the API (newest first). Dates arrive in UTC,
         // so convert them to the browser's time zone before the page formats them.
@@ -116,7 +115,9 @@ public class CafeService
         return profile;
     }
 
-    private sealed record MePhotos(string? AvatarUrl, string? CoverUrl);
+    // Must use the same property names as the API's UserProfileDto (matching is not case-sensitive).
+    private sealed record MeProfile(
+        string? Username, string? Bio, string? Email, string? AvatarUrl, string? CoverUrl, int StreakDays);
 
     // Uploaded photos are stored as "/uploads/..." and served by the API, not by the
     // Blazor client, so relative paths must be prefixed with the API address.
@@ -148,38 +149,34 @@ public class CafeService
         return isUpload ? ResolveUrl(url) : url;
     }
 
-    // ---------- Edit Profile (sample: kept in memory until the page reloads) ----------
+    // ---------- Edit Profile (saved in the database through api/users/me/...) ----------
     // Each returns null on success, or an error message.
 
     public async Task<string?> UpdateProfileAsync(EditProfileForm form)
     {
-        await FakeNetwork();
-        myUsername = form.Username.Trim();
-        myBio = form.Bio?.Trim() ?? "";
-        return null;
+        try
+        {
+            var response = await _http.PutAsJsonAsync("api/users/me/profile", new
+            {
+                Username = form.Username.Trim(),
+                Bio = form.Bio?.Trim() ?? ""
+            });
+            return response.IsSuccessStatusCode ? null : await ReadErrorAsync(response);
+        }
+        catch (HttpRequestException) { return NoServer; }
     }
 
     // Photos are passed as data URLs for now. TODO (backend): upload the file and store its URL.
     public async Task<string?> UpdateAvatarAsync(string? photoUrl, CancellationToken ct = default)
     {
         var response = await _http.PutAsJsonAsync("api/users/me/avatar", new { Url = photoUrl }, ct);
-        if (!response.IsSuccessStatusCode)
-        {
-            var err = await response.Content.ReadFromJsonAsync<ApiError>(cancellationToken: ct);
-            return err?.Message ?? "Failed to update avatar.";
-        }
-        return null;
+        return response.IsSuccessStatusCode ? null : await ReadErrorAsync(response);
     }
 
     public async Task<string?> UpdateCoverAsync(string? photoUrl, CancellationToken ct = default)
     {
         var response = await _http.PutAsJsonAsync("api/users/me/cover", new { Url = photoUrl }, ct);
-        if (!response.IsSuccessStatusCode)
-        {
-            var err = await response.Content.ReadFromJsonAsync<ApiError>(cancellationToken: ct);
-            return err?.Message ?? "Failed to update cover photo.";
-        }
-        return null;
+        return response.IsSuccessStatusCode ? null : await ReadErrorAsync(response);
     }
 
     public sealed record UploadPhotoResponse(string Url);
@@ -222,20 +219,30 @@ public class CafeService
 
     public async Task<string?> UpdateEmailAsync(ChangeEmailForm form, string currentEmail)
     {
-        await FakeNetwork();
         var email = form.Email.Trim();
         if (string.Equals(email, currentEmail, StringComparison.OrdinalIgnoreCase))
             return "That is already your email address.";
-        myEmail = email;
-        return null;
+
+        try
+        {
+            var response = await _http.PutAsJsonAsync("api/users/me/email", new { Email = email });
+            return response.IsSuccessStatusCode ? null : await ReadErrorAsync(response);
+        }
+        catch (HttpRequestException) { return NoServer; }
     }
 
     public async Task<string?> ChangePasswordAsync(ChangePasswordForm form)
     {
-        await FakeNetwork();
-        // Same fake password as AuthService, so you can test the error message.
-        if (form.CurrentPassword != "password123") return "Your current password is incorrect.";
-        return null;
+        try
+        {
+            var response = await _http.PutAsJsonAsync("api/users/me/password", new
+            {
+                form.CurrentPassword,
+                form.NewPassword
+            });
+            return response.IsSuccessStatusCode ? null : await ReadErrorAsync(response);
+        }
+        catch (HttpRequestException) { return NoServer; }
     }
 
     // Returns null on success, or an error message (same pattern as AuthService).
@@ -294,12 +301,16 @@ public class CafeService
     {
         const string fallback = "Something went wrong. Please try again.";
         if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
-            return "Please sign in again to post a review.";
+            return "Please sign in again.";
 
         try
         {
             using var doc = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync());
             var root = doc.RootElement;
+
+            // Your API's ApiError comes back as { "error": "..." } (AuthService reads the same key).
+            if (root.TryGetProperty("error", out var single) && single.ValueKind == JsonValueKind.String)
+                return single.GetString() ?? fallback;
 
             if (root.TryGetProperty("errors", out var errors) && errors.ValueKind == JsonValueKind.Object)
                 foreach (var field in errors.EnumerateObject())
